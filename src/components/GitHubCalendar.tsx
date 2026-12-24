@@ -1,6 +1,5 @@
 "use client";
 
-import { useTheme } from "@once-ui-system/core";
 import dynamic from "next/dynamic";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -13,12 +12,25 @@ const GitHubCalendar = dynamic(
 );
 
 export const GitHubContribution: React.FC = () => {
-  const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [colorScheme, setColorScheme] = useState<"light" | "dark">("light");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  // once-ui's theme state is not readable before the layout script sets data-theme,
+  // so follow the DOM attribute directly (same source ThemeToggle reads).
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setColorScheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -68,7 +80,7 @@ export const GitHubContribution: React.FC = () => {
       <div style={{ minWidth: "max-content", display: "inline-block" }}>
         <GitHubCalendar
           username="najmifaza"
-          colorScheme={theme === "dark" ? "dark" : "light"}
+          colorScheme={colorScheme}
           fontSize={10}
           blockSize={8}
           blockMargin={4}
