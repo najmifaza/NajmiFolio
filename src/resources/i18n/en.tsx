@@ -1,6 +1,4 @@
 import type { About, Home, Licenses, Newsletter, Person, Social, Work } from "@/types";
-import { Line, Row, Text } from "@once-ui-system/core";
-
 // All content comes from the DB (PostgreSQL via Prisma). This file holds UI labels
 // and structure only; profile/social/experience/study/skill/certificate data is empty.
 const person: Person = {
@@ -14,10 +12,12 @@ const person: Person = {
   languages: [],
 };
 
+// Plain strings only: this dictionary is cached in the Next data cache, which
+// serializes to JSON and would strip React elements.
 const newsletter: Newsletter = {
   display: true,
-  title: <>Follow to {person.lastName}'s Social Media</>,
-  description: <>My social media about my life as a student and software engineer</>,
+  title: `Follow to ${person.lastName}'s Social Media`,
+  description: "My social media about my life as a student and software engineer",
 };
 
 const social: Social = [];
@@ -28,21 +28,13 @@ const home: Home = {
   label: "Home",
   title: `${person.firstName} | Portfolio`,
   description: "",
-  headline: <></>,
+  headline: "",
   featured: {
     display: true,
-    title: (
-      <Row gap="12" vertical="center">
-        <strong className="ml-4">Latest Project</strong>{" "}
-        <Line background="brand-alpha-strong" vert height="20" />
-        <Text marginRight="4" onBackground="brand-medium">
-          Featured work
-        </Text>
-      </Row>
-    ),
+    title: "Latest Project — Featured work",
     href: "/project/",
   },
-  subline: <></>,
+  subline: "",
 };
 
 const about: About = {
@@ -64,7 +56,7 @@ const about: About = {
   intro: {
     display: true,
     title: "Introduction",
-    description: <></>,
+    description: "",
   },
   work: {
     display: true, // set to false to hide this section
