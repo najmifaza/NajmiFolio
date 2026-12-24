@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Column, Heading, Input, Row, Text, Textarea } from "@once-ui-system/core";
+import { Button, Column, Heading, Input, Row, Switch, Text, Textarea } from "@once-ui-system/core";
 import type React from "react";
 import { useState } from "react";
 import { type SaveExperienceInput, saveExperienceAction, translateAction } from "../actions";
@@ -12,6 +12,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
   const [company, setCompany] = useState(experience?.company || "");
   const [timeframe, setTimeframe] = useState(experience?.timeframe || "");
   const [order, setOrder] = useState(experience?.order ?? 1);
+  const [isOrganization, setIsOrganization] = useState(experience?.category === "ORGANIZATION");
 
   const [idRole, setIdRole] = useState(idTrans.role || "");
   const [idAchievementsStr, setIdAchievementsStr] = useState(
@@ -50,6 +51,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
         id: experience?.id,
         company,
         timeframe,
+        category: isOrganization ? "ORGANIZATION" : "PROFESSIONAL",
         order: Number(order),
         idRole,
         idAchievements: idAchievementsStr.split("\n").filter((l: string) => l.trim().length > 0),
@@ -111,9 +113,21 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               value={String(order)}
               onChange={(e) => setOrder(Number(e.target.value))}
               required
-              description="Urutan 1–8: Work. 9+: Organization."
+              description="Urutan tampil keseluruhan (lintas section)."
             />
           </Column>
+        </Row>
+
+        <Row vertical="center" gap="12">
+          <Switch
+            isChecked={isOrganization}
+            onToggle={() => setIsOrganization(!isOrganization)}
+            label={
+              isOrganization
+                ? "Tampil di section Pengalaman Organisasi"
+                : "Tampil di section Pengalaman Profesional"
+            }
+          />
         </Row>
 
         <Column gap="12" fillWidth>

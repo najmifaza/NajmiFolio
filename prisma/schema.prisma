@@ -52,11 +52,17 @@ model SocialLink {
   profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
 
+enum ExperienceCategory {
+  PROFESSIONAL
+  ORGANIZATION
+}
+
 model Experience {
   id           String                  @id @default(cuid())
   profileId    String
   company      String
   timeframe    String
+  category     ExperienceCategory      @default(PROFESSIONAL)
   order        Int                     @default(0)
   images       Json?
   profile      Profile                 @relation(fields: [profileId], references: [id], onDelete: Cascade)

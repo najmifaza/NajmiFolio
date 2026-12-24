@@ -3,11 +3,11 @@ import "@once-ui-system/core/css/tokens.css";
 import "@/resources/custom.css";
 
 import { Providers } from "@/components";
+import { dataStyle, effects, fonts, style } from "@/resources";
 import { Background, Column, Flex, RevealFx } from "@once-ui-system/core";
-import { fonts, style, effects, dataStyle } from "@/resources";
-import type { Metadata } from "next";
-import classNames from "classnames";
 import type { SpacingToken, opacity } from "@once-ui-system/core";
+import classNames from "classnames";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Admin Dashboard | Najmi Folio",

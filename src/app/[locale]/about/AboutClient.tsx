@@ -36,9 +36,9 @@ export default function AboutClient() {
         items: about.work.experiences.map((experience) => experience.company),
       },
       {
-        title: about.Organization.title,
-        display: about.Organization.display,
-        items: about.Organization.experiences.map((experience) => experience.company),
+        title: about.organization.title,
+        display: about.organization.display,
+        items: about.organization.experiences.map((experience) => experience.company),
       },
       {
         title: about.studies.title,
@@ -299,19 +299,19 @@ export default function AboutClient() {
             </>
           )}
 
-          {about.Organization.display && (
+          {about.organization.display && (
             <>
               <Heading
                 as="h2"
-                id={about.Organization.title}
+                id={about.organization.title}
                 variant="display-strong-s"
                 marginBottom="m"
                 marginTop="m"
               >
-                {about.Organization.title}
+                {about.organization.title}
               </Heading>
               <Column fillWidth gap="0">
-                {createAccordionItemsFromExperiences(about.Organization.experiences).map(
+                {createAccordionItemsFromExperiences(about.organization.experiences).map(
                   (item, idx) => (
                     <Accordion
                       key={`${item.title}-${idx}`}

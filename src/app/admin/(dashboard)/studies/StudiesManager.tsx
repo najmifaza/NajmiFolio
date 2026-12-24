@@ -123,13 +123,20 @@ export default function StudiesManager({ initialStudies }: { initialStudies: any
                       {item.institution}
                     </Text>
                     <Text variant="body-default-xs" onBackground="neutral-weak">
-                      <Text as="span" onBackground="brand-medium">{idTrans.degree || "Studi"}</Text>{" "}
+                      <Text as="span" onBackground="brand-medium">
+                        {idTrans.degree || "Studi"}
+                      </Text>{" "}
                       • {item.timeframe}
                     </Text>
                   </Column>
                 </Row>
 
-                <Row vertical="center" gap="8" className="admin-card-actions" style={{ flexShrink: 0 }}>
+                <Row
+                  vertical="center"
+                  gap="8"
+                  className="admin-card-actions"
+                  style={{ flexShrink: 0 }}
+                >
                   <Button
                     type="button"
                     variant="secondary"

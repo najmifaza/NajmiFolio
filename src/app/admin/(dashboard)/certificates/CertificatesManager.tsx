@@ -146,7 +146,12 @@ export default function CertificatesManager({
                 </Column>
               </Row>
 
-              <Row vertical="center" gap="8" className="admin-card-actions" style={{ flexShrink: 0 }}>
+              <Row
+                vertical="center"
+                gap="8"
+                className="admin-card-actions"
+                style={{ flexShrink: 0 }}
+              >
                 <Button
                   type="button"
                   variant="secondary"

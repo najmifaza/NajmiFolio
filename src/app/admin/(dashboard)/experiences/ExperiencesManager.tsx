@@ -61,10 +61,11 @@ export default function ExperiencesManager({
       >
         <Column gap="4">
           <Heading as="h1" variant="heading-strong-m" onBackground="neutral-strong">
-            Work & Organization Experiences
+            Pengalaman Profesional & Organisasi
           </Heading>
           <Text variant="body-default-s" onBackground="neutral-weak">
-            Kelola riwayat karir, kepanitiaan, dan pencapaian profesional.
+            Kelola riwayat karir dan pengalaman organisasi. Section di halaman About ditentukan oleh
+            kategori tiap entri.
           </Text>
         </Column>
         {!isCreatingExperience && !editingExperience && (
@@ -127,11 +128,17 @@ export default function ExperiencesManager({
                       {exp.company}
                     </Text>
                     <Text variant="body-default-xs" onBackground="neutral-weak">
+                      {exp.category === "ORGANIZATION" ? "Organisasi" : "Profesional"} •{" "}
                       {idTrans.role} • {exp.timeframe}
                     </Text>
                   </Column>
                 </Row>
-                <Row vertical="center" gap="8" className="admin-card-actions" style={{ flexShrink: 0 }}>
+                <Row
+                  vertical="center"
+                  gap="8"
+                  className="admin-card-actions"
+                  style={{ flexShrink: 0 }}
+                >
                   <Button
                     type="button"
                     variant="secondary"

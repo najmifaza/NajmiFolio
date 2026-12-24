@@ -101,12 +101,28 @@ async function main() {
     });
   }
 
-  // 3. Work & Organization Experiences
+  // 3. Professional & Organization Experiences
   const experiences = [
+    {
+      company: "Informatic Laboratory",
+      timeframe: "Aug 2026 - Present",
+      category: "PROFESSIONAL",
+      order: 1,
+      images: null,
+      id_role: "Asisten Praktikum Basis Data",
+      id_achievements: [
+        "Membimbing mahasiswa dalam praktikum perancangan skema relasional, normalisasi (1NF hingga 3NF), DDL/DML, dan optimasi query SQL tingkat lanjut.",
+      ],
+      en_role: "Database Practicum Assistant",
+      en_achievements: [
+        "Guides students in relational scheme design practicum, normalization (1NF to 3NF), DDL/DML, and advanced SQL query optimization.",
+      ],
+    },
     {
       company: "Rumio.id",
       timeframe: "Juni 2026 - Present",
-      order: 1,
+      category: "PROFESSIONAL",
+      order: 2,
       images: null,
       id_role: "Full-stack Web Developer",
       id_achievements: [
@@ -124,7 +140,8 @@ async function main() {
     {
       company: "Panggih Sedulur",
       timeframe: "April 2026 - Present",
-      order: 2,
+      category: "ORGANIZATION",
+      order: 9,
       images: [
         {
           src: "/images/projects/project-01/panggihsedulur.webp",
@@ -145,7 +162,8 @@ async function main() {
     {
       company: "Badan Eksekutif Mahasiswa Universitas Jenderal Soedirman",
       timeframe: "Februari 2026 - Present",
-      order: 3,
+      category: "ORGANIZATION",
+      order: 8,
       images: [
         {
           src: "/images/projects/project-01/pelantikan-bem-u.webp",
@@ -166,7 +184,8 @@ async function main() {
     {
       company: "Rabiha Tour & Travel",
       timeframe: "2025 - 2026",
-      order: 4,
+      category: "PROFESSIONAL",
+      order: 6,
       images: [
         { src: "/images/projects/project-01/cover-01.webp", alt: "Rabiha's Instagram Project" },
       ],
@@ -178,7 +197,8 @@ async function main() {
     {
       company: "Media Center - Pondok Modern Tazakka",
       timeframe: "2024 - 2025",
-      order: 5,
+      category: "PROFESSIONAL",
+      order: 4,
       images: [{ src: "/images/projects/project-01/cover-06.webp", alt: "Tim media center" }],
       id_role: "Staff Media",
       id_achievements: [
@@ -194,7 +214,8 @@ async function main() {
     {
       company: "KMI - Pondok Modern Tazakka",
       timeframe: "2024 - 2025",
-      order: 6,
+      category: "PROFESSIONAL",
+      order: 3,
       images: [{ src: "/images/projects/project-01/cover-07.webp", alt: "Guru KMI 2024/2025" }],
       id_role: "Pengajar",
       id_achievements: [
@@ -210,7 +231,8 @@ async function main() {
     {
       company: "PT Promedia Teknologi Indonesia (Melintas.id)",
       timeframe: "2025",
-      order: 7,
+      category: "PROFESSIONAL",
+      order: 5,
       images: [
         { src: "/images/projects/project-01/cover-09.webp", alt: "Landing page at Melintas.Id" },
       ],
@@ -222,7 +244,8 @@ async function main() {
     {
       company: "OPPM (Organisasi Pelajar Pondok Modern)",
       timeframe: "2023 - 2024",
-      order: 8,
+      category: "ORGANIZATION",
+      order: 10,
       images: null,
       id_role: "Language Section - Secretary",
       id_achievements: [
@@ -240,7 +263,8 @@ async function main() {
     {
       company: "Seminar Nasional di MPR-RI - LAZIS Assalam Fil Alamin",
       timeframe: "Juli 2025",
-      order: 9,
+      category: "PROFESSIONAL",
+      order: 7,
       images: [
         { src: "/images/projects/project-01/cover-05.webp", alt: "Gedung Nusantara V, MPR-RI" },
       ],
@@ -264,6 +288,7 @@ async function main() {
         profileId: "default",
         company: exp.company,
         timeframe: exp.timeframe,
+        category: exp.category as "PROFESSIONAL" | "ORGANIZATION",
         order: exp.order,
         images: exp.images ? JSON.parse(JSON.stringify(exp.images)) : null,
         translations: {

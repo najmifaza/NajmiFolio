@@ -98,9 +98,8 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
       subline: pTrans?.subline ?? baseDict.home.subline,
     };
 
-    // Split experiences: 1-8 are work, 9+ are committee / organization
-    const workExps = profile.experiences.filter((e) => e.order <= 8);
-    const orgExps = profile.experiences.filter((e) => e.order > 8);
+    const workExps = profile.experiences.filter((e) => e.category === "PROFESSIONAL");
+    const orgExps = profile.experiences.filter((e) => e.category === "ORGANIZATION");
 
     const mapExp = (e: (typeof profile.experiences)[0]) => {
       const eTrans =
@@ -142,10 +141,10 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
         ...baseDict.about.work,
         experiences: workExps.length > 0 ? workExps.map(mapExp) : baseDict.about.work.experiences,
       },
-      Organization: {
-        ...baseDict.about.Organization,
+      organization: {
+        ...baseDict.about.organization,
         experiences:
-          orgExps.length > 0 ? orgExps.map(mapExp) : baseDict.about.Organization.experiences,
+          orgExps.length > 0 ? orgExps.map(mapExp) : baseDict.about.organization.experiences,
       },
       studies: {
         ...baseDict.about.studies,

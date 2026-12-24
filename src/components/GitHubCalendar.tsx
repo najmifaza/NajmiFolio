@@ -24,7 +24,8 @@ export const GitHubContribution: React.FC = () => {
   // so follow the DOM attribute directly (same source ThemeToggle reads).
   useEffect(() => {
     const root = document.documentElement;
-    const sync = () => setColorScheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    const sync = () =>
+      setColorScheme(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
 
     sync();
     const observer = new MutationObserver(sync);

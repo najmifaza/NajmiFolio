@@ -1,6 +1,14 @@
 "use client";
 
-import { Button, Column, IconButton, Row, SmartLink, StatusIndicator, Text } from "@once-ui-system/core";
+import {
+  Button,
+  Column,
+  IconButton,
+  Row,
+  SmartLink,
+  StatusIndicator,
+  Text,
+} from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -143,8 +151,12 @@ export default function AdminSidebar({ counts }: { counts: AdminCounts }) {
         >
           <Row vertical="center" horizontal="between" paddingX="12" paddingY="8" radius="m">
             <Row gap="8" vertical="center">
-              <Text variant="label-default-xs" onBackground="neutral-weak">←</Text>
-              <Text variant="label-default-s" onBackground="neutral-weak">Lihat Website</Text>
+              <Text variant="label-default-xs" onBackground="neutral-weak">
+                ←
+              </Text>
+              <Text variant="label-default-s" onBackground="neutral-weak">
+                Lihat Website
+              </Text>
             </Row>
           </Row>
         </SmartLink>
@@ -196,7 +208,9 @@ export default function AdminSidebar({ counts }: { counts: AdminCounts }) {
           backdropFilter: "blur(12px)",
         }}
       >
-        <Text variant="label-strong-s" onBackground="neutral-strong">Najmi CMS</Text>
+        <Text variant="label-strong-s" onBackground="neutral-strong">
+          Najmi CMS
+        </Text>
         <IconButton
           variant="secondary"
           size="m"
@@ -208,12 +222,16 @@ export default function AdminSidebar({ counts }: { counts: AdminCounts }) {
 
       {/* Mobile overlay — hanya tampil saat drawer open */}
       {mobileOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Close menu"
           className="admin-mobile-only admin-mobile-overlay"
           style={{
             position: "fixed",
             inset: 0,
             zIndex: 99,
+            border: 0,
+            padding: 0,
             background: "rgba(0,0,0,0.6)",
             backdropFilter: "blur(4px)",
           }}
@@ -242,8 +260,15 @@ export default function AdminSidebar({ counts }: { counts: AdminCounts }) {
           boxShadow: mobileOpen ? "4px 0 24px rgba(0,0,0,0.5)" : "none",
         }}
       >
-        <Row vertical="center" horizontal="between" paddingBottom="s" borderBottom="neutral-alpha-weak">
-          <Text variant="label-strong-s" onBackground="neutral-strong">Menu</Text>
+        <Row
+          vertical="center"
+          horizontal="between"
+          paddingBottom="s"
+          borderBottom="neutral-alpha-weak"
+        >
+          <Text variant="label-strong-s" onBackground="neutral-strong">
+            Menu
+          </Text>
           <IconButton
             variant="secondary"
             size="s"

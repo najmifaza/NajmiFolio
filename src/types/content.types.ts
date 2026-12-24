@@ -165,7 +165,7 @@ export interface About extends BasePageConfig {
       }>;
     }>;
   };
-  Organization: {
+  organization: {
     /** Whether to display work experience */
     display: boolean;
     /** Title for the work experience section */

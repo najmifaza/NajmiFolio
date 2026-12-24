@@ -383,6 +383,7 @@ export interface SaveExperienceInput {
   id?: string;
   company: string;
   timeframe: string;
+  category?: "PROFESSIONAL" | "ORGANIZATION";
   order: number;
   images?: unknown;
   idRole: string;
@@ -415,6 +416,7 @@ export async function saveExperienceAction(data: SaveExperienceInput) {
         data: {
           company: data.company,
           timeframe: data.timeframe,
+          category: data.category ?? "PROFESSIONAL",
           order: data.order,
           images: data.images ? (data.images as Prisma.InputJsonValue) : undefined,
         },
@@ -425,6 +427,7 @@ export async function saveExperienceAction(data: SaveExperienceInput) {
           profileId: "default",
           company: data.company,
           timeframe: data.timeframe,
+          category: data.category ?? "PROFESSIONAL",
           order: data.order,
           images: data.images ? (data.images as Prisma.InputJsonValue) : undefined,
         },

@@ -188,7 +188,11 @@ export default function ProjectsManager({ initialProjects }: { initialProjects: 
                         </Text>
                       )}
                     </Row>
-                    <Text variant="body-default-xs" onBackground="neutral-weak" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                    <Text
+                      variant="body-default-xs"
+                      onBackground="neutral-weak"
+                      style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                    >
                       <code>#{proj.order ?? 0}</code> • <code>/{proj.slug}</code>{" "}
                       {proj.publishedAt &&
                         `• ${new Date(proj.publishedAt).toISOString().split("T")[0]}`}{" "}
@@ -197,7 +201,12 @@ export default function ProjectsManager({ initialProjects }: { initialProjects: 
                   </Column>
                 </Row>
 
-                <Row vertical="center" gap="8" className="admin-card-actions" style={{ flexShrink: 0 }}>
+                <Row
+                  vertical="center"
+                  gap="8"
+                  className="admin-card-actions"
+                  style={{ flexShrink: 0 }}
+                >
                   <Button
                     type="button"
                     variant="secondary"

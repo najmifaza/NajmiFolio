@@ -175,7 +175,12 @@ export default function RoomsManager({ initialRooms }: { initialRooms: any[] }) 
                 )}
               </Column>
 
-              <Row vertical="center" gap="8" className="admin-card-actions" style={{ flexShrink: 0 }}>
+              <Row
+                vertical="center"
+                gap="8"
+                className="admin-card-actions"
+                style={{ flexShrink: 0 }}
+              >
                 <SmartLink href={`/admin/rooms/${room.id}`} style={{ textDecoration: "none" }}>
                   <Button
                     type="button"
