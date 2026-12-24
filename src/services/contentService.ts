@@ -4,36 +4,37 @@ import * as enDict from "@/resources/i18n/en";
 import * as idDict from "@/resources/i18n/id";
 import type { IconName } from "@/resources/icons";
 import type { IANATimeZone } from "@/types";
+import { unstable_cache, updateTag } from "next/cache";
 import { cache } from "react";
 
 const idPlain = { ...idDict };
 const enPlain = { ...enDict };
 
-// In-memory cache on globalThis for fast dev/prod responses without spamming DB
-declare global {
-  var __contentMemCache: { [key in Locale]?: { data: Dictionary; timestamp: number } } | undefined;
-}
+export const CONTENT_CACHE_TAG = "content";
+const CACHE_TTL_SECONDS = 60;
 
-if (!globalThis.__contentMemCache) {
-  globalThis.__contentMemCache = {};
-}
-const memCache = globalThis.__contentMemCache;
-const CACHE_TTL_MS = 60_000; // 1 minute (invalidated on CMS actions)
-
+// Shared across all server instances (Next data cache) and invalidated from CMS
+// server actions via updateTag, so edits show up everywhere immediately.
 export function invalidateContentCache() {
-  if (globalThis.__contentMemCache) {
-    globalThis.__contentMemCache.id = undefined;
-    globalThis.__contentMemCache.en = undefined;
-  }
+  updateTag(CONTENT_CACHE_TAG);
 }
 
-export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise<Dictionary> => {
-  const baseDict = locale === "en" ? enPlain : idPlain;
-  const now = Date.now();
+type WithLocale = { locale: string };
 
-  if (memCache[locale] && now - memCache[locale]?.timestamp < CACHE_TTL_MS) {
-    return memCache[locale]?.data;
-  }
+// Locale match with Indonesian as fallback, then whatever exists.
+export function pickTranslation<T extends WithLocale>(
+  translations: T[],
+  locale: Locale,
+): T | undefined {
+  return (
+    translations.find((t) => t.locale === locale) ??
+    translations.find((t) => t.locale === "id") ??
+    translations[0]
+  );
+}
+
+async function loadDictionary(locale: Locale): Promise<Dictionary> {
+  const baseDict = locale === "en" ? enPlain : idPlain;
 
   try {
     const profile = await prisma.profile.findUnique({
@@ -59,14 +60,11 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
 
     if (!profile) return baseDict;
 
-    const pTrans =
-      profile.translations.find((t) => t.locale === locale) ||
-      profile.translations.find((t) => t.locale === "id") ||
-      profile.translations[0];
+    const pTrans = pickTranslation(profile.translations, locale);
 
-    const fullName = pTrans?.name ?? baseDict.person.name;
-    const nameParts = fullName.trim().split(/\s+/);
-    const firstName = nameParts[0] || baseDict.person.firstName;
+    const fullName = pTrans?.name ?? "";
+    const nameParts = fullName.trim().split(/\s+/).filter(Boolean);
+    const firstName = nameParts[0] ?? "";
     const lastName = nameParts.length > 1 ? nameParts.slice(1).join(" ") : fullName;
 
     const person = {
@@ -74,22 +72,19 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
       name: fullName,
       firstName,
       lastName,
-      role: pTrans?.role ?? baseDict.person.role,
-      avatar: profile.avatar || baseDict.person.avatar,
-      email: profile.email || baseDict.person.email,
+      role: pTrans?.role ?? "",
+      avatar: profile.avatar || "",
+      email: profile.email || "",
       location: (profile.location as IANATimeZone) || baseDict.person.location,
-      languages: (profile.languages as string[]) || baseDict.person.languages,
+      languages: (profile.languages as string[]) || [],
     };
 
-    const social =
-      profile.socialLinks.length > 0
-        ? profile.socialLinks.map((s) => ({
-            name: s.name,
-            icon: s.icon as IconName,
-            link: s.link,
-            essential: s.essential,
-          }))
-        : baseDict.social;
+    const social = profile.socialLinks.map((s) => ({
+      name: s.name,
+      icon: s.icon as IconName,
+      link: s.link,
+      essential: s.essential,
+    }));
 
     const home = {
       ...baseDict.home,
@@ -98,14 +93,8 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
       subline: pTrans?.subline ?? baseDict.home.subline,
     };
 
-    const workExps = profile.experiences.filter((e) => e.category === "PROFESSIONAL");
-    const orgExps = profile.experiences.filter((e) => e.category === "ORGANIZATION");
-
     const mapExp = (e: (typeof profile.experiences)[0]) => {
-      const eTrans =
-        e.translations.find((t) => t.locale === locale) ||
-        e.translations.find((t) => t.locale === "id") ||
-        e.translations[0];
+      const eTrans = pickTranslation(e.translations, locale);
       return {
         company: e.company,
         timeframe: e.timeframe,
@@ -129,6 +118,9 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
       };
     };
 
+    const mapByCategory = (category: "PROFESSIONAL" | "ORGANIZATION") =>
+      profile.experiences.filter((e) => e.category === category).map(mapExp);
+
     const about = {
       ...baseDict.about,
       title: pTrans?.aboutTitle ?? baseDict.about.title,
@@ -139,69 +131,53 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
       },
       work: {
         ...baseDict.about.work,
-        experiences: workExps.length > 0 ? workExps.map(mapExp) : baseDict.about.work.experiences,
+        experiences: mapByCategory("PROFESSIONAL"),
       },
       organization: {
         ...baseDict.about.organization,
-        experiences:
-          orgExps.length > 0 ? orgExps.map(mapExp) : baseDict.about.organization.experiences,
+        experiences: mapByCategory("ORGANIZATION"),
       },
       studies: {
         ...baseDict.about.studies,
-        institutions:
-          profile.studies.length > 0
-            ? profile.studies.map((st) => {
-                const stTrans =
-                  st.translations.find((t) => t.locale === locale) ||
-                  st.translations.find((t) => t.locale === "id") ||
-                  st.translations[0];
-                return {
-                  name: st.institution,
-                  description: stTrans?.degree || stTrans?.description || "",
-                };
-              })
-            : baseDict.about.studies.institutions,
+        institutions: profile.studies.map((st) => {
+          const stTrans = pickTranslation(st.translations, locale);
+          return {
+            name: st.institution,
+            description: stTrans?.degree || stTrans?.description || "",
+          };
+        }),
       },
       technical: {
         ...baseDict.about.technical,
-        skills:
-          profile.skills.length > 0
-            ? profile.skills.map((sg) => {
-                const sgTrans =
-                  sg.translations.find((t) => t.locale === locale) ||
-                  sg.translations.find((t) => t.locale === "id") ||
-                  sg.translations[0];
-                return {
-                  title: sgTrans?.title || sg.title,
-                  description: sgTrans?.description || "",
-                  tags: Array.isArray(sg.skills)
-                    ? (sg.skills as Array<string | { name: string; icon?: string }>).map((t) => {
-                        const name = typeof t === "string" ? t : t.name;
-                        const icon = typeof t === "object" && t.icon ? t.icon : name;
-                        return { name, icon };
-                      })
-                    : [],
-                };
-              })
-            : baseDict.about.technical.skills,
+        skills: profile.skills.map((sg) => {
+          const sgTrans = pickTranslation(sg.translations, locale);
+          return {
+            title: sgTrans?.title || sg.title,
+            description: sgTrans?.description || "",
+            tags: Array.isArray(sg.skills)
+              ? (sg.skills as Array<string | { name: string; icon?: string }>).map((t) => {
+                  const name = typeof t === "string" ? t : t.name;
+                  const icon = typeof t === "object" && t.icon ? t.icon : name;
+                  return { name, icon };
+                })
+              : [],
+          };
+        }),
       },
     };
 
     const licenses = {
       ...baseDict.licenses,
-      certificates:
-        profile.certificates.length > 0
-          ? profile.certificates.map((c) => ({
-              title: c.title,
-              issuer: c.issuer,
-              date: c.date,
-              image: c.image,
-              url: c.url || undefined,
-            }))
-          : baseDict.licenses.certificates,
+      certificates: profile.certificates.map((c) => ({
+        title: c.title,
+        issuer: c.issuer,
+        date: c.date,
+        image: c.image,
+        url: c.url || undefined,
+      })),
     };
 
-    const result = {
+    return {
       ...baseDict,
       person,
       social,
@@ -209,14 +185,18 @@ export const getDynamicDictionary = cache(async (locale: Locale = "id"): Promise
       about,
       licenses,
     };
-
-    memCache[locale] = { data: result, timestamp: now };
-    return result;
   } catch (err) {
-    // If DB is temporarily busy/exhausted, serve previous cached data or static fallback
-    if (memCache[locale]) {
-      return memCache[locale]?.data;
-    }
+    // DB busy/exhausted: fall back to the empty-content base dictionary.
+    console.error("[content] DB read failed:", err instanceof Error ? err.message : err);
     return baseDict;
   }
+}
+
+const cachedDictionary = unstable_cache(loadDictionary, ["content-dictionary"], {
+  revalidate: CACHE_TTL_SECONDS,
+  tags: [CONTENT_CACHE_TAG],
 });
+
+export const getDynamicDictionary = cache(
+  (locale: Locale = "id"): Promise<Dictionary> => cachedDictionary(locale),
+);

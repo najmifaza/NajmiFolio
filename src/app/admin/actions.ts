@@ -396,6 +396,8 @@ export interface SaveExperienceInput {
 export async function saveExperienceAction(data: SaveExperienceInput) {
   if (!(await verifyAuth())) throw new Error("Unauthorized");
 
+  const category = data.category ?? "PROFESSIONAL";
+
   let enRole = data.enRole || data.idRole;
   let enAchievements = data.enAchievements || [];
 
@@ -407,7 +409,26 @@ export async function saveExperienceAction(data: SaveExperienceInput) {
   }
 
   await prisma.$transaction(async (tx) => {
-    await reorderEntities(tx.experience, data.id, data.order);
+    const existing = data.id
+      ? await tx.experience.findUnique({
+          where: { id: data.id },
+          select: { category: true, order: true },
+        })
+      : null;
+    const categoryChanged = existing !== null && existing.category !== category;
+
+    // Leaving a section: close the gap left behind in the old category.
+    if (categoryChanged) {
+      await tx.experience.updateMany({
+        where: { category: existing.category, order: { gt: existing.order } },
+        data: { order: { decrement: 1 } },
+      });
+    }
+
+    // Orders are per category; a category change behaves like a fresh insert.
+    await reorderEntities(tx.experience, categoryChanged ? undefined : data.id, data.order, {
+      category,
+    });
 
     let expId = data.id;
     if (expId) {
@@ -416,7 +437,7 @@ export async function saveExperienceAction(data: SaveExperienceInput) {
         data: {
           company: data.company,
           timeframe: data.timeframe,
-          category: data.category ?? "PROFESSIONAL",
+          category,
           order: data.order,
           images: data.images ? (data.images as Prisma.InputJsonValue) : undefined,
         },
@@ -427,7 +448,7 @@ export async function saveExperienceAction(data: SaveExperienceInput) {
           profileId: "default",
           company: data.company,
           timeframe: data.timeframe,
-          category: data.category ?? "PROFESSIONAL",
+          category,
           order: data.order,
           images: data.images ? (data.images as Prisma.InputJsonValue) : undefined,
         },
@@ -462,7 +483,11 @@ export async function saveExperienceAction(data: SaveExperienceInput) {
 
 export async function deleteExperienceAction(id: string) {
   if (!(await verifyAuth())) throw new Error("Unauthorized");
-  await deleteAndShiftOrders("experience", id);
+  const target = await prisma.experience.findUnique({
+    where: { id },
+    select: { category: true },
+  });
+  await deleteAndShiftOrders("experience", id, target ? { category: target.category } : {});
 
   invalidateContentCache();
 
@@ -768,14 +793,28 @@ export async function moveOrderAction(
   }
 
   await prisma.$transaction(async (tx) => {
+    // Experience order is scoped per category (PROFESSIONAL / ORGANIZATION);
+    // other entities share one global order.
+    const category =
+      entity === "experience"
+        ? (
+            await tx.experience.findUnique({
+              where: { id },
+              select: { category: true },
+            })
+          )?.category
+        : undefined;
+
     const txModel = tx[entity] as unknown as {
       findMany(args: {
+        where?: Record<string, unknown>;
         orderBy: Record<string, "asc" | "desc"> | Array<Record<string, "asc" | "desc">>;
         select: { id: true; order: true };
       }): Promise<Array<{ id: string; order: number }>>;
       update(args: { where: { id: string }; data: { order: number } }): Promise<unknown>;
     };
     const allRecords = await txModel.findMany({
+      ...(category ? { where: { category } } : {}),
       orderBy:
         entity === "project" ? [{ order: "asc" }, { publishedAt: "desc" }] : { order: "asc" },
       select: { id: true, order: true },

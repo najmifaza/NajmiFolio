@@ -7,5 +7,10 @@ export default async function AdminExperiencesPage() {
     include: { translations: true },
   });
 
-  return <ExperiencesManager initialExperiences={JSON.parse(JSON.stringify(experiences))} />;
+  // Professional entries first, each group ordered by its own `order` column.
+  const ordered = experiences.sort((a, b) =>
+    a.category === b.category ? a.order - b.order : a.category === "PROFESSIONAL" ? -1 : 1,
+  );
+
+  return <ExperiencesManager initialExperiences={JSON.parse(JSON.stringify(ordered))} />;
 }

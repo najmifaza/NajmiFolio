@@ -113,7 +113,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               value={String(order)}
               onChange={(e) => setOrder(Number(e.target.value))}
               required
-              description="Urutan tampil keseluruhan (lintas section)."
+              description="Urutan tampil di dalam section (1 = paling atas)."
             />
           </Column>
         </Row>

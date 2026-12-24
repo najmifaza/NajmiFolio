@@ -8,6 +8,17 @@ import { Button, Column, Heading, Row, Text } from "@once-ui-system/core";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+type Category = "PROFESSIONAL" | "ORGANIZATION";
+
+const SECTIONS: Array<{ category: Category; label: string }> = [
+  { category: "PROFESSIONAL", label: "Pengalaman Profesional" },
+  { category: "ORGANIZATION", label: "Pengalaman Organisasi" },
+];
+
+function categoryOf(exp: any): Category {
+  return exp.category === "ORGANIZATION" ? "ORGANIZATION" : "PROFESSIONAL";
+}
+
 export default function ExperiencesManager({
   initialExperiences,
 }: {
@@ -28,15 +39,23 @@ export default function ExperiencesManager({
     if (movingId) return;
     setMovingId(id);
 
+    // Orders are per category: swap with the neighbour inside the same section only.
     setExperiences((prev) => {
-      const idx = prev.findIndex((item) => item.id === id);
-      if (idx === -1) return prev;
+      const moving = prev.find((item) => item.id === id);
+      if (!moving) return prev;
+      const category = categoryOf(moving);
+      const group = prev
+        .filter((item) => categoryOf(item) === category)
+        .sort((a, b) => a.order - b.order);
+      const idx = group.findIndex((item) => item.id === id);
       const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= prev.length) return prev;
-      const copy = [...prev];
-      const [item] = copy.splice(idx, 1);
-      copy.splice(targetIdx, 0, item);
-      return copy.map((it, i) => ({ ...it, order: i + 1 }));
+      if (idx === -1 || targetIdx < 0 || targetIdx >= group.length) return prev;
+
+      const [item] = group.splice(idx, 1);
+      group.splice(targetIdx, 0, item);
+      const newOrders = new Map(group.map((it, i) => [it.id, i + 1]));
+
+      return prev.map((it) => (newOrders.has(it.id) ? { ...it, order: newOrders.get(it.id) } : it));
     });
 
     try {
@@ -64,8 +83,7 @@ export default function ExperiencesManager({
             Pengalaman Profesional & Organisasi
           </Heading>
           <Text variant="body-default-s" onBackground="neutral-weak">
-            Kelola riwayat karir dan pengalaman organisasi. Section di halaman About ditentukan oleh
-            kategori tiap entri.
+            Urutan diatur per section. Section di halaman About ditentukan oleh kategori tiap entri.
           </Text>
         </Column>
         {!isCreatingExperience && !editingExperience && (
@@ -97,77 +115,88 @@ export default function ExperiencesManager({
           }}
         />
       ) : (
-        <Column gap="12" fillWidth>
-          {experiences.map((exp: any, index: number) => {
-            const idTrans = exp.translations?.find((t: any) => t.locale === "id") || {};
-            return (
-              <Row
-                key={exp.id}
-                vertical="center"
-                horizontal="between"
-                paddingX="16"
-                paddingY="12"
-                radius="m"
-                background="surface"
-                border="neutral-alpha-weak"
-                gap="16"
-                className="admin-card-row"
-                style={{ transition: "all 0.15s ease" }}
-              >
-                <Row vertical="center" gap="16" style={{ minWidth: 0, flex: "1 1 auto" }}>
-                  <OrderButtons
-                    order={exp.order ?? index + 1}
-                    isFirst={index === 0}
-                    isLast={index === experiences.length - 1}
-                    disabled={movingId !== null}
-                    onUp={() => handleMoveOrder(exp.id, "up")}
-                    onDown={() => handleMoveOrder(exp.id, "down")}
-                  />
-                  <Column gap="2" style={{ minWidth: 0, flex: 1 }}>
-                    <Text variant="heading-strong-xs" onBackground="neutral-strong">
-                      {exp.company}
-                    </Text>
-                    <Text variant="body-default-xs" onBackground="neutral-weak">
-                      {exp.category === "ORGANIZATION" ? "Organisasi" : "Profesional"} •{" "}
-                      {idTrans.role} • {exp.timeframe}
-                    </Text>
-                  </Column>
-                </Row>
-                <Row
-                  vertical="center"
-                  gap="8"
-                  className="admin-card-actions"
-                  style={{ flexShrink: 0 }}
-                >
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="s"
-                    label="Edit"
-                    onClick={() => {
-                      setIsCreatingExperience(false);
-                      setEditingExperience(exp);
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="danger"
-                    size="s"
-                    label="Hapus"
-                    onClick={async () => {
-                      if (confirm(`Hapus pengalaman ${exp.company}?`)) {
-                        await deleteExperienceAction(exp.id);
-                        setExperiences(experiences.filter((e: any) => e.id !== exp.id));
-                        showToast("success", "Pengalaman berhasil dihapus");
-                        router.refresh();
-                      }
-                    }}
-                  />
-                </Row>
-              </Row>
-            );
-          })}
-        </Column>
+        SECTIONS.map(({ category, label }) => {
+          const group = experiences
+            .filter((exp: any) => categoryOf(exp) === category)
+            .sort((a: any, b: any) => a.order - b.order);
+          if (group.length === 0) return null;
+
+          return (
+            <Column key={category} gap="12" fillWidth>
+              <Text variant="label-strong-s" onBackground="neutral-strong">
+                {label}
+              </Text>
+              {group.map((exp: any, index: number) => {
+                const idTrans = exp.translations?.find((t: any) => t.locale === "id") || {};
+                return (
+                  <Row
+                    key={exp.id}
+                    vertical="center"
+                    horizontal="between"
+                    paddingX="16"
+                    paddingY="12"
+                    radius="m"
+                    background="surface"
+                    border="neutral-alpha-weak"
+                    gap="16"
+                    className="admin-card-row"
+                    style={{ transition: "all 0.15s ease" }}
+                  >
+                    <Row vertical="center" gap="16" style={{ minWidth: 0, flex: "1 1 auto" }}>
+                      <OrderButtons
+                        order={exp.order ?? index + 1}
+                        isFirst={index === 0}
+                        isLast={index === group.length - 1}
+                        disabled={movingId !== null}
+                        onUp={() => handleMoveOrder(exp.id, "up")}
+                        onDown={() => handleMoveOrder(exp.id, "down")}
+                      />
+                      <Column gap="2" style={{ minWidth: 0, flex: 1 }}>
+                        <Text variant="heading-strong-xs" onBackground="neutral-strong">
+                          {exp.company}
+                        </Text>
+                        <Text variant="body-default-xs" onBackground="neutral-weak">
+                          {idTrans.role} • {exp.timeframe}
+                        </Text>
+                      </Column>
+                    </Row>
+                    <Row
+                      vertical="center"
+                      gap="8"
+                      className="admin-card-actions"
+                      style={{ flexShrink: 0 }}
+                    >
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="s"
+                        label="Edit"
+                        onClick={() => {
+                          setIsCreatingExperience(false);
+                          setEditingExperience(exp);
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="s"
+                        label="Hapus"
+                        onClick={async () => {
+                          if (confirm(`Hapus pengalaman ${exp.company}?`)) {
+                            await deleteExperienceAction(exp.id);
+                            setExperiences(experiences.filter((e: any) => e.id !== exp.id));
+                            showToast("success", "Pengalaman berhasil dihapus");
+                            router.refresh();
+                          }
+                        }}
+                      />
+                    </Row>
+                  </Row>
+                );
+              })}
+            </Column>
+          );
+        })
       )}
     </Column>
   );

@@ -141,7 +141,7 @@ async function main() {
       company: "Panggih Sedulur",
       timeframe: "April 2026 - Present",
       category: "ORGANIZATION",
-      order: 9,
+      order: 2,
       images: [
         {
           src: "/images/projects/project-01/panggihsedulur.webp",
@@ -163,7 +163,7 @@ async function main() {
       company: "Badan Eksekutif Mahasiswa Universitas Jenderal Soedirman",
       timeframe: "Februari 2026 - Present",
       category: "ORGANIZATION",
-      order: 8,
+      order: 1,
       images: [
         {
           src: "/images/projects/project-01/pelantikan-bem-u.webp",
@@ -245,7 +245,7 @@ async function main() {
       company: "OPPM (Organisasi Pelajar Pondok Modern)",
       timeframe: "2023 - 2024",
       category: "ORGANIZATION",
-      order: 10,
+      order: 3,
       images: null,
       id_role: "Language Section - Secretary",
       id_achievements: [

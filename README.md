@@ -56,9 +56,7 @@ Manager terpisah untuk: **Profile**, **Projects**, **Experiences**, **Studies**,
 ├── scripts/
 │   ├── auth.check.mts     # Self-check token & fail-closed
 │   ├── ssrf.check.mts     # Self-check blokir IP/privat/metadata
-│   ├── upload.check.mts   # Self-check deteksi tipe file dari magic bytes
-│   ├── migrate-assets.ts  # Migrasi aset lama ke CDN/host aset
-│   └── sanitize-db-now.ts # Perbaikan konten markdown di DB
+│   └── upload.check.mts   # Self-check deteksi tipe file dari magic bytes
 ├── src/
 │   ├── app/
 │   │   ├── [locale]/      # Halaman publik (home, about, project, licenses, room anonim)
