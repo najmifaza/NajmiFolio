@@ -68,7 +68,8 @@ export default function ProjectsManager({ initialProjects }: { initialProjects: 
             type="button"
             variant="primary"
             size="m"
-            label="+ Tambah Project Baru"
+            prefixIcon="plus"
+            label="Tambah Project Baru"
             onClick={() => {
               setEditingProject(null);
               setIsCreatingProject(true);

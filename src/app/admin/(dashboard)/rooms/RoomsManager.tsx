@@ -7,6 +7,7 @@ import {
   Button,
   Column,
   Heading,
+  Icon,
   Row,
   SmartLink,
   StatusIndicator,
@@ -51,7 +52,8 @@ export default function RoomsManager({ initialRooms }: { initialRooms: any[] }) 
             type="button"
             variant="primary"
             size="m"
-            label="+ Buat Ruang Pesan Baru"
+            prefixIcon="plus"
+            label="Buat Ruang Pesan Baru"
             onClick={() => {
               setIsCreatingRoom(true);
               setEditingRoom(null);
@@ -153,7 +155,8 @@ export default function RoomsManager({ initialRooms }: { initialRooms: any[] }) 
                     type="button"
                     variant="secondary"
                     size="s"
-                    label={copiedSlug === room.slug ? "✓ Tersalin!" : "Salin Link"}
+                    prefixIcon={copiedSlug === room.slug ? "check" : "copy"}
+                    label={copiedSlug === room.slug ? "Tersalin!" : "Salin Link"}
                     onClick={() => {
                       const fullUrl = `${window.location.origin}/${room.slug}`;
                       navigator.clipboard.writeText(fullUrl);
@@ -162,9 +165,12 @@ export default function RoomsManager({ initialRooms }: { initialRooms: any[] }) 
                     }}
                   />
                   <SmartLink href={`/${room.slug}`} target="_blank" rel="noopener noreferrer">
-                    <Text variant="label-default-xs" onBackground="neutral-weak">
-                      Buka ↗
-                    </Text>
+                    <Row gap="4" vertical="center">
+                      <Text variant="label-default-xs" onBackground="neutral-weak">
+                        Buka
+                      </Text>
+                      <Icon name="arrowUpRight" size="xs" onBackground="neutral-weak" />
+                    </Row>
                   </SmartLink>
                 </Row>
 

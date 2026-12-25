@@ -91,7 +91,8 @@ export default function ExperiencesManager({
             type="button"
             variant="primary"
             size="m"
-            label="+ Tambah Pengalaman"
+            prefixIcon="plus"
+            label="Tambah Pengalaman"
             onClick={() => {
               setEditingExperience(null);
               setIsCreatingExperience(true);

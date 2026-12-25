@@ -6,6 +6,7 @@ import {
   Checkbox,
   Column,
   Heading,
+  IconButton,
   Input,
   Row,
   SmartLink,
@@ -214,7 +215,10 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               cursor: "pointer",
             }}
           >
-            {uploadingAvatar ? "Mengunggah..." : "📷 Ganti Foto Avatar (CDN)"}
+            <Row gap="8" vertical="center">
+              <UniversalIcon name="heroicons:camera" size={16} />
+              {uploadingAvatar ? "Mengunggah..." : "Ganti Foto Avatar (CDN)"}
+            </Row>
             <input
               type="file"
               accept="image/*"
@@ -264,7 +268,8 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               type="button"
               variant="secondary"
               size="s"
-              label={translating ? "Translating..." : "✨ Auto-Translate ID ke EN"}
+              prefixIcon="sparkle"
+              label={translating ? "Translating..." : "Auto-Translate ID ke EN"}
               disabled={translating}
               onClick={handleAutoTranslate}
             />
@@ -281,7 +286,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇮🇩 Indonesia
+                Indonesia
               </Text>
               <Input
                 id="prof-id-name"
@@ -329,7 +334,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇬🇧 English
+                English
               </Text>
               <Input
                 id="prof-en-name"
@@ -381,9 +386,12 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <Text as="span" onBackground="brand-medium">
-                    Katalog 200.000+ Iconify ↗
-                  </Text>
+                  <Row as="span" gap="4" vertical="center">
+                    <Text as="span" onBackground="brand-medium">
+                      Katalog 200.000+ Iconify
+                    </Text>
+                    <UniversalIcon name="heroicons:arrow-up-right" size={12} />
+                  </Row>
                 </SmartLink>
               </Text>
             </Column>
@@ -391,7 +399,8 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               type="button"
               variant="secondary"
               size="s"
-              label="+ Tambah Social Link"
+              prefixIcon="plus"
+              label="Tambah Social Link"
               onClick={() => {
                 setSocialLinks([
                   ...socialLinks,
@@ -498,11 +507,11 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
                   />
                 </Column>
                 <Row vertical="end">
-                  <Button
-                    type="button"
-                    variant="danger"
+                  <IconButton
+                    variant="secondary"
                     size="s"
-                    label="✕"
+                    icon="close"
+                    tooltip="Hapus link"
                     onClick={() => {
                       setSocialLinks(socialLinks.filter((_, i) => i !== idx));
                     }}

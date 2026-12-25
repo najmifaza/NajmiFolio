@@ -116,7 +116,8 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
               type="button"
               variant="secondary"
               size="s"
-              label={translating ? "Menerjemahkan..." : "✨ Auto-Translate ID ke EN"}
+              prefixIcon="sparkle"
+              label={translating ? "Menerjemahkan..." : "Auto-Translate ID ke EN"}
               disabled={translating}
               onClick={handleAutoTranslate}
             />
@@ -132,7 +133,7 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇮🇩 Bahasa Indonesia
+                Bahasa Indonesia
               </Text>
               <Input
                 id="study-id-degree"
@@ -161,7 +162,7 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇬🇧 English
+                English
               </Text>
               <Input
                 id="study-en-degree"

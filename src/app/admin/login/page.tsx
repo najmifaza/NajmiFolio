@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Column, Heading, Input, Row, SmartLink, Text } from "@once-ui-system/core";
+import { Button, Column, Heading, Icon, Input, Row, SmartLink, Text } from "@once-ui-system/core";
 import type React from "react";
 import { useState } from "react";
 
@@ -108,7 +108,8 @@ export default function AdminLoginPage() {
             variant="primary"
             size="m"
             fillWidth
-            label={loading ? "Memverifikasi & Masuk..." : "Masuk ke Dashboard →"}
+            suffixIcon="chevronRight"
+            label={loading ? "Memverifikasi & Masuk..." : "Masuk ke Dashboard"}
             disabled={loading}
             loading={loading}
           />
@@ -116,9 +117,12 @@ export default function AdminLoginPage() {
 
         <Row horizontal="center" paddingTop="8" borderTop="neutral-alpha-weak">
           <SmartLink href="/" style={{ textDecoration: "none" }}>
-            <Text variant="body-default-xs" onBackground="neutral-weak">
-              ← Kembali ke Website Utama
-            </Text>
+            <Row gap="4" vertical="center">
+              <Icon name="chevronLeft" size="xs" onBackground="neutral-weak" />
+              <Text variant="body-default-xs" onBackground="neutral-weak">
+                Kembali ke Website Utama
+              </Text>
+            </Row>
           </SmartLink>
         </Row>
       </Column>

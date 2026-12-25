@@ -23,11 +23,23 @@ export default function RoomInboxView({ room }: { room: any }) {
     <Column gap="20" fillWidth>
       <Row vertical="center" horizontal="between" wrap gap="12">
         <SmartLink href="/admin/rooms" style={{ textDecoration: "none" }}>
-          <Button type="button" variant="secondary" size="s" label="← Kembali ke Daftar Ruang" />
+          <Button
+            type="button"
+            variant="secondary"
+            size="s"
+            prefixIcon="chevronLeft"
+            label="Kembali ke Daftar Ruang"
+          />
         </SmartLink>
 
         <SmartLink href={`/${room.slug}`} target="_blank" rel="noopener noreferrer">
-          <Button type="button" variant="tertiary" size="s" label="Buka Form Publik ↗" />
+          <Button
+            type="button"
+            variant="tertiary"
+            size="s"
+            suffixIcon="arrowUpRight"
+            label="Buka Form Publik"
+          />
         </SmartLink>
       </Row>
 

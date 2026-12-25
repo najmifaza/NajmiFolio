@@ -68,7 +68,8 @@ export default function StudiesManager({ initialStudies }: { initialStudies: any
             type="button"
             variant="primary"
             size="m"
-            label="+ Tambah Riwayat Studi"
+            prefixIcon="plus"
+            label="Tambah Riwayat Studi"
             onClick={() => {
               setEditingStudy(null);
               setIsCreatingStudy(true);

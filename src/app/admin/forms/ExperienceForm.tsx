@@ -139,7 +139,8 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               type="button"
               variant="secondary"
               size="s"
-              label={translating ? "Translating..." : "✨ Auto-Translate ID ke EN"}
+              prefixIcon="sparkle"
+              label={translating ? "Translating..." : "Auto-Translate ID ke EN"}
               disabled={translating}
               onClick={handleAutoTranslate}
             />
@@ -155,7 +156,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇮🇩 Indonesia
+                Indonesia
               </Text>
               <Input
                 id="exp-id-role"
@@ -183,7 +184,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇬🇧 English
+                English
               </Text>
               <Input
                 id="exp-en-role"

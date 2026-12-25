@@ -72,7 +72,8 @@ export default function CertificatesManager({
             type="button"
             variant="primary"
             size="m"
-            label="+ Tambah Sertifikat"
+            prefixIcon="plus"
+            label="Tambah Sertifikat"
             onClick={() => {
               setEditingCertificate(null);
               setIsCreatingCertificate(true);

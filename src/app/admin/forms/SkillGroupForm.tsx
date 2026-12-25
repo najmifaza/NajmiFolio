@@ -167,23 +167,32 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
             style={{ marginTop: 8 }}
           >
             <Row vertical="center" horizontal="between" wrap gap="8">
-              <Text variant="label-strong-xs" onBackground="neutral-strong">
-                📖 Pencarian 200.000+ Icon (Iconify):
-              </Text>
+              <Row gap="8" vertical="center">
+                <UniversalIcon name="heroicons:book-open" size={14} />
+                <Text variant="label-strong-xs" onBackground="neutral-strong">
+                  Pencarian 200.000+ Icon (Iconify):
+                </Text>
+              </Row>
               <Row gap="12">
                 <SmartLink
                   href="https://icon-sets.iconify.design/"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <Text variant="label-strong-xs" onBackground="brand-medium">
-                    Iconify Search Engine ↗
-                  </Text>
+                  <Row gap="4" vertical="center">
+                    <Text variant="label-strong-xs" onBackground="brand-medium">
+                      Iconify Search Engine
+                    </Text>
+                    <UniversalIcon name="heroicons:arrow-up-right" size={12} />
+                  </Row>
                 </SmartLink>
                 <SmartLink href="https://simpleicons.org/" target="_blank" rel="noreferrer">
-                  <Text variant="label-strong-xs" onBackground="brand-medium">
-                    Simple Icons ↗
-                  </Text>
+                  <Row gap="4" vertical="center">
+                    <Text variant="label-strong-xs" onBackground="brand-medium">
+                      Simple Icons
+                    </Text>
+                    <UniversalIcon name="heroicons:arrow-up-right" size={12} />
+                  </Row>
                 </SmartLink>
               </Row>
             </Row>
@@ -208,7 +217,8 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
               type="button"
               variant="secondary"
               size="s"
-              label={translating ? "Menerjemahkan..." : "✨ Auto-Translate ID ke EN"}
+              prefixIcon="sparkle"
+              label={translating ? "Menerjemahkan..." : "Auto-Translate ID ke EN"}
               disabled={translating}
               onClick={handleAutoTranslate}
             />
@@ -224,7 +234,7 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇮🇩 Bahasa Indonesia
+                Bahasa Indonesia
               </Text>
               <Input
                 id="skill-id-title"
@@ -253,7 +263,7 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇬🇧 English
+                English
               </Text>
               <Input
                 id="skill-en-title"

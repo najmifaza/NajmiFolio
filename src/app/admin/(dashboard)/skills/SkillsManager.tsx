@@ -69,7 +69,8 @@ export default function SkillsManager({ initialSkills }: { initialSkills: any[] 
             type="button"
             variant="primary"
             size="m"
-            label="+ Tambah Kelompok Skill"
+            prefixIcon="plus"
+            label="Tambah Kelompok Skill"
             onClick={() => {
               setEditingSkill(null);
               setIsCreatingSkill(true);

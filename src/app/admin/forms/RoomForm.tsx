@@ -1,17 +1,19 @@
 "use client";
 
-import { Button, Column, Heading, Input, Row, Switch, Text, Textarea } from "@once-ui-system/core";
+import {
+  Button,
+  Column,
+  DateInput,
+  Heading,
+  Input,
+  Row,
+  Switch,
+  Text,
+  Textarea,
+} from "@once-ui-system/core";
 import type React from "react";
 import { useState } from "react";
 import { type SaveMessageRoomInput, saveMessageRoomAction } from "../actions";
-
-function toInputDateTime(dateStr?: string | null): string {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 function generateRandomSlug(title: string): string {
   const base = title
@@ -35,8 +37,12 @@ export default function RoomForm({
   const [title, setTitle] = useState(room?.title || "");
   const [slug, setSlug] = useState(room?.slug || "");
   const [description, setDescription] = useState(room?.description || "");
-  const [openAt, setOpenAt] = useState(toInputDateTime(room?.openAt));
-  const [closeAt, setCloseAt] = useState(toInputDateTime(room?.closeAt));
+  const [openAt, setOpenAt] = useState<Date | undefined>(
+    room?.openAt ? new Date(room.openAt) : undefined,
+  );
+  const [closeAt, setCloseAt] = useState<Date | undefined>(
+    room?.closeAt ? new Date(room.closeAt) : undefined,
+  );
   const [isActive, setIsActive] = useState<boolean>(room?.isActive ?? true);
 
   const [saving, setSaving] = useState(false);
@@ -58,8 +64,8 @@ export default function RoomForm({
         title: title.trim(),
         slug: slug.trim().replace(/^\/+/, ""),
         description: description.trim() || undefined,
-        openAt: openAt ? new Date(openAt).toISOString() : null,
-        closeAt: closeAt ? new Date(closeAt).toISOString() : null,
+        openAt: openAt ? openAt.toISOString() : null,
+        closeAt: closeAt ? closeAt.toISOString() : null,
         isActive,
       };
 
@@ -121,25 +127,24 @@ export default function RoomForm({
           </Column>
 
           <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
-            <Row vertical="center" horizontal="between">
-              <Text variant="label-default-xs" onBackground="neutral-medium">
-                Slug URL (contoh: /BasdatShiftC) *
-              </Text>
-              <Button
-                type="button"
-                variant="secondary"
-                size="s"
-                label="⚡ Generate"
-                onClick={handleGenerateSlug}
-              />
-            </Row>
             <Input
               id="room-slug"
+              label="Slug URL *"
               required
               value={slug}
               onChange={(e) => setSlug(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ""))}
-              placeholder="BasdatShiftC"
+              placeholder="Contoh: BasdatShiftC"
               hasPrefix="/"
+              hasSuffix={
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="s"
+                  prefixIcon="refresh"
+                  label="Generate"
+                  onClick={handleGenerateSlug}
+                />
+              }
             />
             {slug && (
               <Text variant="label-default-xs" style={{ color: "var(--brand-solid-strong)" }}>
@@ -162,25 +167,47 @@ export default function RoomForm({
 
         <Row gap="16" wrap fillWidth>
           <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
-            <Input
+            <DateInput
               id="room-open-at"
               label="Jadwal Buka (Opsional)"
-              type="datetime-local"
+              placeholder="Pilih tanggal & waktu"
+              timePicker
               value={openAt}
-              onChange={(e) => setOpenAt(e.target.value)}
+              onChange={setOpenAt}
               description="Kosongkan jika langsung dibuka."
             />
+            {openAt && (
+              <Button
+                type="button"
+                variant="tertiary"
+                size="s"
+                prefixIcon="close"
+                label="Kosongkan jadwal buka"
+                onClick={() => setOpenAt(undefined)}
+              />
+            )}
           </Column>
 
           <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
-            <Input
+            <DateInput
               id="room-close-at"
               label="Jadwal Tutup (Opsional)"
-              type="datetime-local"
+              placeholder="Pilih tanggal & waktu"
+              timePicker
               value={closeAt}
-              onChange={(e) => setCloseAt(e.target.value)}
+              onChange={setCloseAt}
               description="Kosongkan jika tanpa batas waktu."
             />
+            {closeAt && (
+              <Button
+                type="button"
+                variant="tertiary"
+                size="s"
+                prefixIcon="close"
+                label="Kosongkan jadwal tutup"
+                onClick={() => setCloseAt(undefined)}
+              />
+            )}
           </Column>
         </Row>
 

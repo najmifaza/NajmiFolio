@@ -3,6 +3,7 @@
 import {
   Button,
   Column,
+  Icon,
   IconButton,
   Row,
   SmartLink,
@@ -151,9 +152,7 @@ export default function AdminSidebar({ counts }: { counts: AdminCounts }) {
         >
           <Row vertical="center" horizontal="between" paddingX="12" paddingY="8" radius="m">
             <Row gap="8" vertical="center">
-              <Text variant="label-default-xs" onBackground="neutral-weak">
-                ←
-              </Text>
+              <Icon name="arrowUpRight" size="xs" onBackground="neutral-weak" />
               <Text variant="label-default-s" onBackground="neutral-weak">
                 Lihat Website
               </Text>

@@ -1,6 +1,17 @@
 "use client";
 
-import { Button, Column, Heading, Input, Row, Switch, Text, Textarea } from "@once-ui-system/core";
+import {
+  Button,
+  Column,
+  Heading,
+  Icon,
+  IconButton,
+  Input,
+  Row,
+  Switch,
+  Text,
+  Textarea,
+} from "@once-ui-system/core";
 import type React from "react";
 import { useState } from "react";
 import {
@@ -270,11 +281,11 @@ export default function ProjectForm({
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   )}
-                  <Button
-                    type="button"
-                    variant="danger"
+                  <IconButton
+                    variant="secondary"
                     size="s"
-                    label="✕"
+                    icon="close"
+                    tooltip="Hapus gambar"
                     onClick={() => setImages(images.filter((_, i) => i !== idx))}
                     style={{
                       position: "absolute",
@@ -303,7 +314,8 @@ export default function ProjectForm({
               type="button"
               variant="secondary"
               size="s"
-              label={translating ? "Translating..." : "✨ Auto-Translate ID ke EN"}
+              prefixIcon="sparkle"
+              label={translating ? "Translating..." : "Auto-Translate ID ke EN"}
               disabled={translating}
               onClick={handleAutoTranslate}
             />
@@ -320,7 +332,7 @@ export default function ProjectForm({
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇮🇩 Bahasa Indonesia (Utama)
+                Bahasa Indonesia (Utama)
               </Text>
               <Input
                 id="proj-id-title"
@@ -358,7 +370,7 @@ export default function ProjectForm({
               style={{ flex: 1, minWidth: 280 }}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
-                🇬🇧 English Version
+                English Version
               </Text>
               <Input
                 id="proj-en-title"

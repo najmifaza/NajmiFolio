@@ -166,8 +166,22 @@ async function loadDictionary(locale: Locale): Promise<Dictionary> {
       },
     };
 
+    // Meta fields derive from the DB name (the i18n placeholders are empty by design).
+    const project = {
+      ...baseDict.project,
+      title: `Project – ${fullName}`,
+      description: `Design and dev projects by ${fullName}`,
+    };
+
+    const newsletter = {
+      ...baseDict.newsletter,
+      title: `Follow to ${lastName || fullName}'s Social Media`,
+    };
+
     const licenses = {
       ...baseDict.licenses,
+      title: `Licenses & certifications – ${fullName}`,
+      description: `Professional certifications and achievements by ${fullName}`,
       certificates: profile.certificates.map((c) => ({
         title: c.title,
         issuer: c.issuer,
@@ -183,6 +197,8 @@ async function loadDictionary(locale: Locale): Promise<Dictionary> {
       social,
       home,
       about,
+      project,
+      newsletter,
       licenses,
     };
   } catch (err) {
