@@ -1,8 +1,10 @@
 "use client";
 
+import { useAdminToast } from "@/app/admin/components/AdminToast";
 import { UniversalIcon, resolveIconifyName } from "@/resources/icons";
 import {
   Button,
+  Card,
   Column,
   Heading,
   Input,
@@ -17,6 +19,7 @@ import { useState } from "react";
 import { type SaveSkillGroupInput, saveSkillGroupAction, translateAction } from "../actions";
 
 export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
+  const { showToast } = useAdminToast();
   const idTrans = skillGroup?.translations?.find((t: any) => t.locale === "id") || {};
   const enTrans = skillGroup?.translations?.find((t: any) => t.locale === "en") || {};
 
@@ -72,31 +75,21 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
       await saveSkillGroupAction(payload);
       onSave();
     } catch (err: any) {
-      alert(`Gagal menyimpan skill: ${err.message}`);
+      showToast("error", `Gagal menyimpan skill: ${err.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Column
-      background="surface"
-      border="neutral-alpha-weak"
-      radius="l"
-      padding="24"
-      gap="24"
-      fillWidth
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}
-      >
+    <Card fillWidth padding="24" radius="l">
+      <Column as="form" onSubmit={handleSubmit} fillWidth gap="24">
         <Heading as="h2" variant="heading-strong-s" onBackground="neutral-strong">
           {skillGroup ? "Edit Kelompok Skill" : "Tambah Kelompok Skill Baru"}
         </Heading>
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 2, minWidth: 240 }}>
+          <Column gap="8" flex={2} minWidth={15.0}>
             <Input
               id="skill-title"
               label="Identifier Nama Grup (Internal/Default) *"
@@ -106,7 +99,7 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
               placeholder="Web Development"
             />
           </Column>
-          <Column gap="8" style={{ flex: 0.5, minWidth: 100 }}>
+          <Column gap="8" minWidth={6.25}>
             <Input
               id="skill-order"
               label="Urutan"
@@ -231,7 +224,8 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 Bahasa Indonesia
@@ -260,7 +254,8 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 English
@@ -295,7 +290,7 @@ export default function SkillGroupForm({ skillGroup, onCancel, onSave }: any) {
             loading={saving}
           />
         </Row>
-      </form>
-    </Column>
+      </Column>
+    </Card>
   );
 }

@@ -1,10 +1,12 @@
 "use client";
 
 import { deleteCertificateAction, moveOrderAction } from "@/app/admin/actions";
+import AdminPageHeader from "@/app/admin/components/AdminPageHeader";
 import { useAdminToast } from "@/app/admin/components/AdminToast";
+import ConfirmDialog from "@/app/admin/components/ConfirmDialog";
 import OrderButtons from "@/app/admin/components/OrderButtons";
 import CertificateForm from "@/app/admin/forms/CertificateForm";
-import { Button, Column, Heading, Row, Text } from "@once-ui-system/core";
+import { Button, Card, Column, Media, Row, Text } from "@once-ui-system/core";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -15,6 +17,11 @@ export default function CertificatesManager({
 }) {
   const router = useRouter();
   const { showToast } = useAdminToast();
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description?: string;
+    action: () => Promise<void>;
+  } | null>(null);
   const [certificates, setCertificates] = useState<any[]>(initialCertificates);
   const [editingCertificate, setEditingCertificate] = useState<any | null>(null);
   const [isCreatingCertificate, setIsCreatingCertificate] = useState(false);
@@ -51,36 +58,26 @@ export default function CertificatesManager({
 
   return (
     <Column gap="24" fillWidth>
-      <Row
-        vertical="center"
-        horizontal="between"
-        paddingBottom="20"
-        borderBottom="neutral-alpha-weak"
-        wrap
-        gap="16"
-      >
-        <Column gap="4">
-          <Heading as="h1" variant="heading-strong-m" onBackground="neutral-strong">
-            Certificates & Licenses
-          </Heading>
-          <Text variant="body-default-s" onBackground="neutral-weak">
-            Kelola sertifikasi keahlian dan bukti badge kredensial.
-          </Text>
-        </Column>
-        {!isCreatingCertificate && !editingCertificate && (
-          <Button
-            type="button"
-            variant="primary"
-            size="m"
-            prefixIcon="plus"
-            label="Tambah Sertifikat"
-            onClick={() => {
-              setEditingCertificate(null);
-              setIsCreatingCertificate(true);
-            }}
-          />
-        )}
-      </Row>
+      <AdminPageHeader
+        title="Certificates & Licenses"
+        description="Kelola sertifikasi keahlian dan bukti badge kredensial."
+        action={
+          !isCreatingCertificate &&
+          !editingCertificate && (
+            <Button
+              type="button"
+              variant="primary"
+              size="m"
+              prefixIcon="plus"
+              label="Tambah Sertifikat"
+              onClick={() => {
+                setEditingCertificate(null);
+                setIsCreatingCertificate(true);
+              }}
+            />
+          )
+        }
+      />
 
       {isCreatingCertificate || editingCertificate ? (
         <CertificateForm
@@ -99,89 +96,98 @@ export default function CertificatesManager({
       ) : (
         <Column gap="12" fillWidth>
           {certificates.map((cert: any, index: number) => (
-            <Row
-              key={cert.id}
-              vertical="center"
-              horizontal="between"
-              paddingX="16"
-              paddingY="12"
-              radius="m"
-              background="surface"
-              border="neutral-alpha-weak"
-              gap="16"
-              className="admin-card-row"
-              style={{ transition: "all 0.15s ease" }}
-            >
-              <Row vertical="center" gap="16" style={{ minWidth: 0, flex: "1 1 auto" }}>
-                <OrderButtons
-                  order={cert.order ?? index + 1}
-                  isFirst={index === 0}
-                  isLast={index === certificates.length - 1}
-                  disabled={movingId !== null}
-                  onUp={() => handleMoveOrder(cert.id, "up")}
-                  onDown={() => handleMoveOrder(cert.id, "down")}
-                />
-                {cert.image && (
-                  <img
-                    src={cert.image}
-                    alt={cert.title}
-                    style={{
-                      width: 60,
-                      height: 42,
-                      objectFit: "contain",
-                      background: "var(--neutral-alpha-weak)",
-                      border: "1px solid var(--border-neutral-alpha-weak)",
-                      borderRadius: 6,
-                      padding: 2,
-                      flexShrink: 0,
+            <Card key={cert.id} fillWidth padding="16" radius="l">
+              <Row
+                fillWidth
+                vertical="center"
+                horizontal="between"
+                gap="16"
+                wrap
+                s={{ direction: "column" }}
+              >
+                <Row vertical="center" gap="16" flex={1} minWidth="0">
+                  <OrderButtons
+                    order={cert.order ?? index + 1}
+                    isFirst={index === 0}
+                    isLast={index === certificates.length - 1}
+                    disabled={movingId !== null}
+                    onUp={() => handleMoveOrder(cert.id, "up")}
+                    onDown={() => handleMoveOrder(cert.id, "down")}
+                  />
+                  {cert.image && (
+                    <Row
+                      width={4}
+                      height={3}
+                      radius="s"
+                      overflow="hidden"
+                      background="neutral-alpha-weak"
+                      border="neutral-alpha-weak"
+                    >
+                      <Media
+                        src={cert.image}
+                        alt={cert.title}
+                        unoptimized
+                        fill
+                        objectFit="contain"
+                      />
+                    </Row>
+                  )}
+                  <Column gap="2" flex={1} minWidth="0">
+                    <Text variant="heading-strong-xs" onBackground="neutral-strong">
+                      {cert.title}
+                    </Text>
+                    <Text variant="body-default-xs" onBackground="neutral-weak">
+                      {cert.issuer} • {cert.date}
+                    </Text>
+                  </Column>
+                </Row>
+
+                <Row vertical="center" gap="8" wrap>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="s"
+                    label="Edit"
+                    onClick={() => {
+                      setIsCreatingCertificate(false);
+                      setEditingCertificate(cert);
                     }}
                   />
-                )}
-                <Column gap="2" style={{ minWidth: 0 }}>
-                  <Text variant="heading-strong-xs" onBackground="neutral-strong">
-                    {cert.title}
-                  </Text>
-                  <Text variant="body-default-xs" onBackground="neutral-weak">
-                    {cert.issuer} • {cert.date}
-                  </Text>
-                </Column>
-              </Row>
-
-              <Row
-                vertical="center"
-                gap="8"
-                className="admin-card-actions"
-                style={{ flexShrink: 0 }}
-              >
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="s"
-                  label="Edit"
-                  onClick={() => {
-                    setIsCreatingCertificate(false);
-                    setEditingCertificate(cert);
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="danger"
-                  size="s"
-                  label="Hapus"
-                  onClick={async () => {
-                    if (confirm(`Hapus sertifikat ${cert.title}?`)) {
-                      await deleteCertificateAction(cert.id);
-                      setCertificates(certificates.filter((c: any) => c.id !== cert.id));
-                      showToast("success", "Sertifikat dihapus");
-                      router.refresh();
+                  <Button
+                    type="button"
+                    variant="danger"
+                    size="s"
+                    label="Hapus"
+                    onClick={() =>
+                      setConfirmState({
+                        title: `Hapus sertifikat ${cert.title}?`,
+                        description: "Tindakan ini tidak dapat dibatalkan.",
+                        action: async () => {
+                          await deleteCertificateAction(cert.id);
+                          setCertificates(certificates.filter((c: any) => c.id !== cert.id));
+                          showToast("success", "Sertifikat dihapus");
+                          router.refresh();
+                        },
+                      })
                     }
-                  }}
-                />
+                  />
+                </Row>
               </Row>
-            </Row>
+            </Card>
           ))}
         </Column>
       )}
+      <ConfirmDialog
+        open={!!confirmState}
+        title={confirmState?.title ?? ""}
+        description={confirmState?.description}
+        onCancel={() => setConfirmState(null)}
+        onConfirm={async () => {
+          const pending = confirmState;
+          setConfirmState(null);
+          await pending?.action();
+        }}
+      />
     </Column>
   );
 }

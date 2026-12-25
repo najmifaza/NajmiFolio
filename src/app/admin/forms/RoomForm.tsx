@@ -1,7 +1,9 @@
 "use client";
 
+import { useAdminToast } from "@/app/admin/components/AdminToast";
 import {
   Button,
+  Card,
   Column,
   DateInput,
   Heading,
@@ -34,6 +36,7 @@ export default function RoomForm({
   onCancel: () => void;
   onSave: () => void;
 }) {
+  const { showToast } = useAdminToast();
   const [title, setTitle] = useState(room?.title || "");
   const [slug, setSlug] = useState(room?.slug || "");
   const [description, setDescription] = useState(room?.description || "");
@@ -79,19 +82,8 @@ export default function RoomForm({
   };
 
   return (
-    <Column
-      background="surface"
-      border="neutral-alpha-weak"
-      radius="l"
-      padding="24"
-      gap="24"
-      fillWidth
-      style={{ marginBottom: 24 }}
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}
-      >
+    <Card fillWidth padding="24" radius="l" style={{ marginBottom: 24 }}>
+      <Column as="form" onSubmit={handleSubmit} fillWidth gap="24">
         <Row vertical="center" horizontal="between">
           <Heading as="h2" variant="heading-strong-s" onBackground="neutral-strong">
             {room?.id ? "Edit Ruang Pesan Anonim" : "Buat Ruang Pesan Anonim Baru"}
@@ -110,7 +102,7 @@ export default function RoomForm({
         )}
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 1.5, minWidth: 260 }}>
+          <Column gap="8" flex={1} minWidth={16.25}>
             <Input
               id="room-title"
               label="Judul Ruang / Acara / Praktikum *"
@@ -126,7 +118,7 @@ export default function RoomForm({
             />
           </Column>
 
-          <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
+          <Column gap="8" flex={1} minWidth={13.75}>
             <Input
               id="room-slug"
               label="Slug URL *"
@@ -166,7 +158,7 @@ export default function RoomForm({
         </Column>
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
+          <Column gap="8" flex={1} minWidth={20}>
             <DateInput
               id="room-open-at"
               label="Jadwal Buka (Opsional)"
@@ -188,7 +180,7 @@ export default function RoomForm({
             )}
           </Column>
 
-          <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
+          <Column gap="8" flex={1} minWidth={20}>
             <DateInput
               id="room-close-at"
               label="Jadwal Tutup (Opsional)"
@@ -237,7 +229,7 @@ export default function RoomForm({
             loading={saving}
           />
         </Row>
-      </form>
-    </Column>
+      </Column>
+    </Card>
   );
 }

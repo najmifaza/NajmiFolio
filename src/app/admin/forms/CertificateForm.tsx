@@ -1,11 +1,14 @@
 "use client";
 
-import { Button, Column, Heading, Input, Row, Text } from "@once-ui-system/core";
+import { useAdminToast } from "@/app/admin/components/AdminToast";
+import UploadButton from "@/app/admin/components/UploadButton";
+import { Button, Card, Column, Heading, Input, Media, Row, Text } from "@once-ui-system/core";
 import type React from "react";
 import { useState } from "react";
 import { type SaveCertificateInput, saveCertificateAction, uploadMediaAction } from "../actions";
 
 export default function CertificateForm({ cert, onCancel, onSave }: any) {
+  const { showToast } = useAdminToast();
   const [title, setTitle] = useState(cert?.title || "");
   const [issuer, setIssuer] = useState(cert?.issuer || "");
   const [date, setDate] = useState(cert?.date || "");
@@ -16,10 +19,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleUploadImage = async (file: File) => {
     setUploading(true);
     const formData = new FormData();
     formData.append("file", file);
@@ -28,7 +28,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
     if (res.success && res.url) {
       setImage(res.url);
     } else {
-      alert(`Upload sertifikat gagal: ${res.error || "Unknown error"}`);
+      showToast("error", `Upload sertifikat gagal: ${res.error || "Unknown error"}`);
     }
     setUploading(false);
   };
@@ -36,7 +36,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !issuer || !image) {
-      alert("Judul, penerbit, dan gambar sertifikat wajib diisi!");
+      showToast("error", "Judul, penerbit, dan gambar sertifikat wajib diisi!");
       return;
     }
 
@@ -55,31 +55,21 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
       await saveCertificateAction(payload);
       onSave();
     } catch (err: any) {
-      alert(`Gagal simpan sertifikat: ${err.message}`);
+      showToast("error", `Gagal simpan sertifikat: ${err.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Column
-      background="surface"
-      border="neutral-alpha-weak"
-      radius="l"
-      padding="24"
-      gap="24"
-      fillWidth
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}
-      >
+    <Card fillWidth padding="24" radius="l">
+      <Column as="form" onSubmit={handleSubmit} fillWidth gap="24">
         <Heading as="h2" variant="heading-strong-s" onBackground="neutral-strong">
           {cert ? "Edit Sertifikat" : "Tambah Sertifikat Baru"}
         </Heading>
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
+          <Column gap="8" flex={1} minWidth={13.75}>
             <Input
               id="cert-title"
               label="Judul Sertifikat *"
@@ -88,7 +78,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 180 }}>
+          <Column gap="8" flex={1} minWidth={11.25}>
             <Input
               id="cert-issuer"
               label="Penerbit (Issuer) *"
@@ -98,7 +88,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 150 }}>
+          <Column gap="8" flex={1} minWidth={9.375}>
             <Input
               id="cert-date"
               label="Periode / Tanggal"
@@ -108,7 +98,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 200 }}>
+          <Column gap="8" flex={1} minWidth={12.5}>
             <Input
               id="cert-url"
               label="Credential URL (Opsional)"
@@ -117,7 +107,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
               placeholder="https://credly.com/... atau https://dicoding.com/..."
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 120 }}>
+          <Column gap="8" flex={1} minWidth={7.5}>
             <Input
               id="cert-order"
               label="Urutan Tampil"
@@ -136,41 +126,16 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
           </Text>
           <Row vertical="center" gap="16" wrap>
             {image && (
-              <img
-                src={image}
-                alt="Preview"
-                style={{
-                  width: 90,
-                  height: 60,
-                  objectFit: "contain",
-                  background: "var(--neutral-alpha-weak)",
-                  border: "1px solid var(--border-neutral-alpha-weak)",
-                  borderRadius: 6,
-                  padding: 4,
-                }}
-              />
+              <Row width={5} height={4} radius="s" overflow="hidden" border="neutral-alpha-weak">
+                <Media src={image} alt="Preview" unoptimized fill objectFit="contain" />
+              </Row>
             )}
-            <label
-              style={{
-                padding: "8px 16px",
-                borderRadius: "var(--radius-m)",
-                background: "var(--neutral-alpha-weak)",
-                border: "1px solid var(--border-neutral-alpha-medium)",
-                color: "var(--neutral-on-background-strong)",
-                fontSize: "13px",
-                cursor: "pointer",
-                fontWeight: 500,
-              }}
-            >
-              {uploading ? "Mengunggah..." : "Upload Gambar Sertifikat"}
-              <input
-                type="file"
-                accept="image/*"
-                style={{ display: "none" }}
-                onChange={handleUploadImage}
-                disabled={uploading}
-              />
-            </label>
+            <UploadButton
+              accept="image/*"
+              label={uploading ? "Mengunggah..." : "Upload Gambar Sertifikat"}
+              loading={uploading}
+              onFile={handleUploadImage}
+            />
           </Row>
         </Column>
 
@@ -185,7 +150,7 @@ export default function CertificateForm({ cert, onCancel, onSave }: any) {
             loading={saving}
           />
         </Row>
-      </form>
-    </Column>
+      </Column>
+    </Card>
   );
 }

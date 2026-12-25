@@ -1,11 +1,13 @@
 "use client";
 
-import { Button, Column, Heading, Input, Row, Text, Textarea } from "@once-ui-system/core";
+import { useAdminToast } from "@/app/admin/components/AdminToast";
+import { Button, Card, Column, Heading, Input, Row, Text, Textarea } from "@once-ui-system/core";
 import type React from "react";
 import { useState } from "react";
 import { type SaveStudyInput, saveStudyAction, translateAction } from "../actions";
 
 export default function StudyForm({ study, onCancel, onSave }: any) {
+  const { showToast } = useAdminToast();
   const idTrans = study?.translations?.find((t: any) => t.locale === "id") || {};
   const enTrans = study?.translations?.find((t: any) => t.locale === "en") || {};
 
@@ -51,31 +53,21 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
       await saveStudyAction(payload);
       onSave();
     } catch (err: any) {
-      alert(`Gagal menyimpan riwayat studi: ${err.message}`);
+      showToast("error", `Gagal menyimpan riwayat studi: ${err.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Column
-      background="surface"
-      border="neutral-alpha-weak"
-      radius="l"
-      padding="24"
-      gap="24"
-      fillWidth
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}
-      >
+    <Card fillWidth padding="24" radius="l">
+      <Column as="form" onSubmit={handleSubmit} fillWidth gap="24">
         <Heading as="h2" variant="heading-strong-s" onBackground="neutral-strong">
           {study ? "Edit Riwayat Studi" : "Tambah Riwayat Studi Baru"}
         </Heading>
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 1.5, minWidth: 220 }}>
+          <Column gap="8" flex={1} minWidth={13.75}>
             <Input
               id="study-institution"
               label="Institusi Pendidikan *"
@@ -85,7 +77,7 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
               placeholder="Universitas Jenderal Soedirman"
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 180 }}>
+          <Column gap="8" flex={1} minWidth={11.25}>
             <Input
               id="study-timeframe"
               label="Periode Waktu *"
@@ -95,7 +87,7 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
               placeholder="2024 - Sekarang"
             />
           </Column>
-          <Column gap="8" style={{ flex: 0.5, minWidth: 100 }}>
+          <Column gap="8" minWidth={6.25}>
             <Input
               id="study-order"
               label="Urutan"
@@ -130,7 +122,8 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 Bahasa Indonesia
@@ -159,7 +152,8 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 English
@@ -194,7 +188,7 @@ export default function StudyForm({ study, onCancel, onSave }: any) {
             loading={saving}
           />
         </Row>
-      </form>
-    </Column>
+      </Column>
+    </Card>
   );
 }

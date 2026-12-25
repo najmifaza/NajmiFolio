@@ -1,14 +1,16 @@
 "use client";
 
+import type { IconName } from "@once-ui-system/core";
 import {
-  Button,
+  Avatar,
   Column,
   Icon,
   IconButton,
+  Line,
   Row,
-  SmartLink,
   StatusIndicator,
   Text,
+  ToggleButton,
 } from "@once-ui-system/core";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -22,10 +24,73 @@ export interface AdminCounts {
   rooms: number;
 }
 
+interface NavItem {
+  href: string;
+  label: string;
+  icon: IconName;
+  section: string;
+  badge?: string;
+}
+
 export default function AdminSidebar({ counts }: { counts: AdminCounts }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems: NavItem[] = [
+    {
+      href: "/admin/projects",
+      label: "Projects",
+      icon: "document",
+      section: "Konten",
+      badge: String(counts.projects),
+    },
+    { href: "/admin/profile", label: "Profile & Bio", icon: "person", section: "Konten" },
+    {
+      href: "/admin/experiences",
+      label: "Experiences",
+      icon: "calendar",
+      section: "Konten",
+      badge: String(counts.experiences),
+    },
+    {
+      href: "/admin/studies",
+      label: "Studies",
+      icon: "world",
+      section: "Konten",
+      badge: String(counts.studies),
+    },
+    {
+      href: "/admin/skills",
+      label: "Technical Skills",
+      icon: "sparkle",
+      section: "Keahlian",
+      badge: String(counts.skills),
+    },
+    {
+      href: "/admin/certificates",
+      label: "Certificates",
+      icon: "security",
+      section: "Keahlian",
+      badge: String(counts.certificates),
+    },
+    {
+      href: "/admin/rooms",
+      label: "Pesan Anonim",
+      icon: "symbol",
+      section: "Interaksi",
+      badge: String(counts.rooms),
+    },
+  ];
+
+  const sections = Array.from(new Set(navItems.map((item) => item.section)));
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  const go = (href: string) => {
+    setMobileOpen(false);
+    router.push(href);
+  };
 
   const handleLogout = async () => {
     await fetch("/api/authenticate", { method: "DELETE" });
@@ -33,251 +98,160 @@ export default function AdminSidebar({ counts }: { counts: AdminCounts }) {
     router.refresh();
   };
 
-  const navItems = [
-    { href: "/admin/projects", label: "Projects", count: counts.projects },
-    { href: "/admin/profile", label: "Profile & Bio" },
-    { href: "/admin/experiences", label: "Experiences", count: counts.experiences },
-    { href: "/admin/studies", label: "Studies", count: counts.studies },
-    { href: "/admin/skills", label: "Technical Skills", count: counts.skills },
-    { href: "/admin/certificates", label: "Certificates", count: counts.certificates },
-    { href: "/admin/rooms", label: "Pesan Anonim", count: counts.rooms },
-  ];
-
-  const SidebarContent = () => (
-    <>
-      <Column gap="m">
-        {/* Brand */}
-        <Row gap="12" vertical="center" paddingBottom="m" borderBottom="neutral-alpha-weak">
-          <Row
-            center
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              background: "var(--neutral-background-strong)",
-              border: "1px solid var(--border-neutral-alpha-medium)",
-              fontWeight: 600,
-              fontSize: 13,
-              color: "var(--neutral-on-background-strong)",
-              flexShrink: 0,
-            }}
-          >
-            NF
-          </Row>
-          <Column gap="2">
-            <Text variant="label-strong-s" onBackground="neutral-strong">
-              Najmi CMS
-            </Text>
-            <Row gap="4" vertical="center">
-              <StatusIndicator color="emerald" size="s" ariaLabel="DB live" />
-              <Text variant="label-default-xs" onBackground="neutral-weak">
-                PostgreSQL Live
-              </Text>
-            </Row>
-          </Column>
+  const SidebarPanel = () => (
+    <Column
+      fillHeight
+      fillWidth
+      background="surface"
+      border="neutral-alpha-weak"
+      radius="l"
+      overflowY="auto"
+      padding="12"
+      gap="16"
+    >
+      <Column gap="4">
+        <Text variant="label-strong-s" onBackground="neutral-strong">
+          Najmi CMS
+        </Text>
+        <Row gap="4" vertical="center">
+          <StatusIndicator color="emerald" size="s" ariaLabel="DB live" />
+          <Text variant="body-default-xs" onBackground="neutral-weak">
+            PostgreSQL Live
+          </Text>
         </Row>
+      </Column>
 
-        {/* Nav items */}
-        <Column gap="2">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <SmartLink
+      {sections.map((section) => (
+        <Column key={section} fillWidth gap="2">
+          <Text
+            variant="body-default-xs"
+            onBackground="neutral-weak"
+            marginBottom="4"
+            marginLeft="4"
+          >
+            {section}
+          </Text>
+          {navItems
+            .filter((item) => item.section === section)
+            .map((item) => (
+              <ToggleButton
                 key={item.href}
-                href={item.href}
-                style={{ textDecoration: "none" }}
-                onClick={() => setMobileOpen(false)}
+                fillWidth
+                horizontal="start"
+                selected={isActive(item.href)}
+                onClick={() => go(item.href)}
               >
-                <Row
-                  vertical="center"
-                  horizontal="between"
-                  paddingX="12"
-                  paddingY="8"
-                  border={isActive ? "neutral-alpha-medium" : undefined}
-                  background={isActive ? "neutral-alpha-weak" : "transparent"}
-                  radius="m"
-                  style={{ transition: "all 0.15s ease" }}
-                >
-                  <Row gap="8" vertical="center">
-                    <Text
-                      variant="label-default-xs"
-                      style={{
-                        color: isActive
-                          ? "var(--accent-on-background-medium)"
-                          : "var(--neutral-on-background-weak)",
-                      }}
-                    >
-                      —
-                    </Text>
-                    <Text
-                      variant="label-default-s"
-                      onBackground={isActive ? "neutral-strong" : "neutral-weak"}
-                      style={{ fontWeight: isActive ? 500 : 400 }}
-                    >
-                      {item.label}
-                    </Text>
+                <Row fillWidth horizontal="between" vertical="center">
+                  <Row gap="12" vertical="center" textVariant="label-default-s">
+                    <Icon name={item.icon} size="xs" onBackground="neutral-weak" />
+                    {item.label}
                   </Row>
-                  {item.count !== undefined && (
-                    <Text
-                      variant="label-default-xs"
-                      style={{
-                        padding: "1px 7px",
-                        borderRadius: 9999,
-                        background: isActive
-                          ? "var(--accent-background-weak)"
-                          : "var(--neutral-background-weak)",
-                        border: `1px solid ${isActive ? "var(--accent-border-weak)" : "var(--border-neutral-alpha-weak)"}`,
-                        color: isActive
-                          ? "var(--accent-on-background-medium)"
-                          : "var(--neutral-on-background-weak)",
-                      }}
-                    >
-                      {item.count}
+                  {item.badge && (
+                    <Text variant="body-default-xs" onBackground="neutral-weak">
+                      {item.badge}
                     </Text>
                   )}
                 </Row>
-              </SmartLink>
-            );
-          })}
+              </ToggleButton>
+            ))}
         </Column>
-      </Column>
+      ))}
 
-      {/* Footer */}
-      <Column gap="4" paddingTop="m" borderTop="neutral-alpha-weak">
-        <SmartLink
-          href="/"
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{ textDecoration: "none" }}
-        >
-          <Row vertical="center" horizontal="between" paddingX="12" paddingY="8" radius="m">
-            <Row gap="8" vertical="center">
-              <Icon name="arrowUpRight" size="xs" onBackground="neutral-weak" />
-              <Text variant="label-default-s" onBackground="neutral-weak">
-                Lihat Website
-              </Text>
-            </Row>
-          </Row>
-        </SmartLink>
-        <Button variant="danger" size="s" fillWidth label="Keluar" onClick={handleLogout} />
-      </Column>
-    </>
+      <Column fill />
+      <Line background="neutral-alpha-weak" />
+      <Row fillWidth vertical="center" gap="12">
+        <Avatar size="s" value="NF" />
+        <Column fillWidth gap="2">
+          <Text variant="label-default-s" truncate>
+            Admin
+          </Text>
+          <Text variant="body-default-xs" onBackground="neutral-weak" truncate>
+            Najmi CMS
+          </Text>
+        </Column>
+        <IconButton variant="ghost" size="s" icon="enter" tooltip="Keluar" onClick={handleLogout} />
+      </Row>
+    </Column>
   );
 
   return (
     <>
-      {/* Desktop sidebar — hidden on ≤1024px via CSS class */}
+      {/* Desktop sidebar */}
       <Column
-        as="aside"
-        fillHeight
-        vertical="between"
-        paddingX="20"
-        paddingY="24"
-        className="admin-desktop-only"
-        style={{
-          width: 260,
-          flexShrink: 0,
-          background: "var(--page-background)",
-          borderRight: "1px solid var(--border-neutral-alpha-weak)",
-          position: "sticky",
-          top: 0,
-          height: "100vh",
-          zIndex: 10,
-        }}
+        m={{ hide: true }}
+        style={{ position: "sticky", top: 0, height: "100vh", flexShrink: 0, width: "15rem" }}
       >
-        <SidebarContent />
+        <SidebarPanel />
       </Column>
 
-      {/* Mobile topbar — visible only on ≤1024px */}
+      {/* Mobile topbar — hidden by default, shown at m and below */}
       <Row
+        hide
+        m={{ hide: false }}
         fillWidth
         vertical="center"
         horizontal="between"
         paddingX="16"
         paddingY="12"
-        className="admin-mobile-only"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          background: "var(--page-background)",
-          borderBottom: "1px solid var(--border-neutral-alpha-weak)",
-          backdropFilter: "blur(12px)",
-        }}
+        background="surface"
+        border="neutral-alpha-weak"
+        radius="l"
       >
-        <Text variant="label-strong-s" onBackground="neutral-strong">
-          Najmi CMS
-        </Text>
+        <Row gap="8" vertical="center">
+          <Avatar size="xs" value="NF" />
+          <Text variant="label-strong-s" onBackground="neutral-strong">
+            Najmi CMS
+          </Text>
+        </Row>
         <IconButton
           variant="secondary"
-          size="m"
-          icon={mobileOpen ? "close" : "menu"}
+          size="s"
+          icon={mobileOpen ? "close" : "document"}
           onClick={() => setMobileOpen(!mobileOpen)}
           tooltip="Menu"
         />
       </Row>
 
-      {/* Mobile overlay — hanya tampil saat drawer open */}
+      {/* Mobile drawer */}
       {mobileOpen && (
-        <button
-          type="button"
-          aria-label="Close menu"
-          className="admin-mobile-only admin-mobile-overlay"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 99,
-            border: 0,
-            padding: 0,
-            background: "rgba(0,0,0,0.6)",
-            backdropFilter: "blur(4px)",
-          }}
+        <Row
+          position="fixed"
+          fill
+          top="0"
+          left="0"
+          zIndex={9}
+          background="overlay"
           onClick={() => setMobileOpen(false)}
         />
       )}
-
-      {/* Mobile drawer — slide in dari kiri */}
-      <Column
-        vertical="between"
-        paddingX="20"
-        paddingY="24"
-        className="admin-mobile-only"
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          bottom: 0,
-          width: 280,
-          zIndex: 101,
-          background: "var(--page-background)",
-          borderRight: "1px solid var(--border-neutral-alpha-weak)",
-          transform: mobileOpen ? "translateX(0)" : "translateX(-100%)",
-          transition: "transform 0.25s ease",
-          overflowY: "auto",
-          boxShadow: mobileOpen ? "4px 0 24px rgba(0,0,0,0.5)" : "none",
-        }}
-      >
-        <Row
-          vertical="center"
-          horizontal="between"
-          paddingBottom="s"
-          borderBottom="neutral-alpha-weak"
+      {mobileOpen && (
+        <Column
+          position="fixed"
+          top="0"
+          left="0"
+          bottom="0"
+          width={15}
+          padding="12"
+          gap="8"
+          background="page"
+          zIndex={10}
+          overflowY="auto"
         >
-          <Text variant="label-strong-s" onBackground="neutral-strong">
-            Menu
-          </Text>
-          <IconButton
-            variant="secondary"
-            size="s"
-            icon="close"
-            onClick={() => setMobileOpen(false)}
-            tooltip="Tutup"
-          />
-        </Row>
-        <SidebarContent />
-      </Column>
+          <Row fillWidth horizontal="between" vertical="center" paddingX="4">
+            <Text variant="label-strong-s" onBackground="neutral-strong">
+              Menu
+            </Text>
+            <IconButton
+              variant="secondary"
+              size="s"
+              icon="close"
+              onClick={() => setMobileOpen(false)}
+              tooltip="Tutup"
+            />
+          </Row>
+          <SidebarPanel />
+        </Column>
+      )}
     </>
   );
 }

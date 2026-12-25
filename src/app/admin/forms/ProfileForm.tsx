@@ -1,14 +1,19 @@
 "use client";
 
+import { useAdminToast } from "@/app/admin/components/AdminToast";
+import UploadButton from "@/app/admin/components/UploadButton";
 import { UniversalIcon } from "@/resources/icons";
 import {
+  Avatar,
   Button,
+  Card,
   Checkbox,
   Column,
   Heading,
   IconButton,
   Input,
   Row,
+  Select,
   SmartLink,
   Switch,
   Text,
@@ -44,6 +49,7 @@ const SOCIAL_ICON_OPTIONS = [
 ];
 
 export default function ProfileForm({ profile, onSave }: { profile: any; onSave: () => void }) {
+  const { showToast } = useAdminToast();
   const idTrans = profile?.translations?.find((t: any) => t.locale === "id") || {};
   const enTrans = profile?.translations?.find((t: any) => t.locale === "en") || {};
 
@@ -107,10 +113,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
   const [translating, setTranslating] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleAvatarUpload = async (file: File) => {
     setUploadingAvatar(true);
     const formData = new FormData();
     formData.append("file", file);
@@ -119,7 +122,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
     if (res.success && res.url) {
       setAvatar(res.url);
     } else {
-      alert(`Upload avatar gagal: ${res.error || "Unknown error"}`);
+      showToast("error", `Upload avatar gagal: ${res.error || "Unknown error"}`);
     }
     setUploadingAvatar(false);
   };
@@ -164,73 +167,32 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
       await saveSocialLinksAction(socialLinks);
       onSave();
     } catch (err: any) {
-      alert(`Gagal menyimpan profil: ${err.message}`);
+      showToast("error", `Gagal menyimpan profil: ${err.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Column
-      background="surface"
-      border="neutral-alpha-weak"
-      radius="l"
-      padding="24"
-      gap="24"
-      fillWidth
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}
-      >
+    <Card fillWidth padding="24" radius="l">
+      <Column as="form" onSubmit={handleSubmit} fillWidth gap="24">
         <Heading as="h2" variant="heading-strong-s" onBackground="neutral-strong">
           Profil & Identitas Utama
         </Heading>
 
         {/* Avatar & Identitas */}
         <Row vertical="center" gap="20" wrap>
-          {avatar && (
-            <img
-              src={avatar}
-              alt="Avatar"
-              style={{
-                width: 76,
-                height: 76,
-                borderRadius: "50%",
-                objectFit: "cover",
-                border: "2px solid var(--border-neutral-alpha-medium)",
-                boxShadow: "0 4px 14px rgba(0,0,0,0.4)",
-              }}
-            />
-          )}
-          <label
-            style={{
-              padding: "9px 16px",
-              borderRadius: "var(--radius-m)",
-              background: "var(--neutral-alpha-weak)",
-              border: "1px solid var(--border-neutral-alpha-medium)",
-              color: "var(--neutral-on-background-strong)",
-              fontSize: "13px",
-              fontWeight: 500,
-              cursor: "pointer",
-            }}
-          >
-            <Row gap="8" vertical="center">
-              <UniversalIcon name="heroicons:camera" size={16} />
-              {uploadingAvatar ? "Mengunggah..." : "Ganti Foto Avatar (CDN)"}
-            </Row>
-            <input
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={handleAvatarUpload}
-              disabled={uploadingAvatar}
-            />
-          </label>
+          <Avatar size="xl" src={avatar || undefined} value={avatar ? undefined : "NF"} />
+          <UploadButton
+            accept="image/*"
+            label={uploadingAvatar ? "Mengunggah..." : "Ganti Foto Avatar (CDN)"}
+            loading={uploadingAvatar}
+            onFile={handleAvatarUpload}
+          />
         </Row>
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 1, minWidth: 200 }}>
+          <Column gap="8" flex={1} minWidth={12.5}>
             <Input
               id="prof-email"
               label="Email Kontak"
@@ -239,7 +201,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 200 }}>
+          <Column gap="8" flex={1} minWidth={12.5}>
             <Input
               id="prof-location"
               label="Timezone / Lokasi"
@@ -248,7 +210,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1.5, minWidth: 240 }}>
+          <Column gap="8" flex={1} minWidth={15.0}>
             <Input
               id="prof-languages"
               label="Languages (Pisahkan koma)"
@@ -283,7 +245,8 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 Indonesia
@@ -331,7 +294,8 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 English
@@ -428,7 +392,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
                 border="neutral-alpha-weak"
                 wrap
               >
-                <Column style={{ flex: "1 1 120px" }}>
+                <Column flex={1} minWidth={7.5}>
                   <Input
                     id={`soc-name-${idx}`}
                     label="Platform"
@@ -441,17 +405,14 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
                     }}
                   />
                 </Column>
-                <Row gap="8" vertical="end" style={{ flex: "1.5 1 180px" }}>
+                <Row gap="8" vertical="end" flex={1} minWidth={11}>
                   <Row
                     center
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: "var(--radius-m)",
-                      background: "var(--surface-background)",
-                      border: "1px solid var(--border-neutral-alpha-medium)",
-                      flexShrink: 0,
-                    }}
+                    width={2.5}
+                    height={2.5}
+                    radius="m"
+                    background="surface"
+                    border="neutral-alpha-medium"
                   >
                     <UniversalIcon
                       name={item.icon || "globe"}
@@ -459,29 +420,22 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
                       color="var(--brand-solid-strong)"
                     />
                   </Row>
-                  <Column style={{ flex: 1 }}>
-                    <Input
+                  <Column flex={1}>
+                    <Select
                       id={`soc-icon-${idx}`}
                       label="Icon"
-                      list={`icon-suggestions-${idx}`}
                       value={item.icon || ""}
-                      placeholder="Iconify ID..."
-                      onChange={(e) => {
+                      options={SOCIAL_ICON_OPTIONS}
+                      searchable
+                      onSelect={(value) => {
                         const updated = [...socialLinks];
-                        updated[idx].icon = e.target.value;
+                        updated[idx].icon = value;
                         setSocialLinks(updated);
                       }}
                     />
-                    <datalist id={`icon-suggestions-${idx}`}>
-                      {SOCIAL_ICON_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
-                        </option>
-                      ))}
-                    </datalist>
                   </Column>
                 </Row>
-                <Column style={{ flex: "2 1 200px" }}>
+                <Column flex={2} minWidth={12.5}>
                   <Input
                     id={`soc-link-${idx}`}
                     label="Target URL"
@@ -532,7 +486,7 @@ export default function ProfileForm({ profile, onSave }: { profile: any; onSave:
             loading={saving}
           />
         </Row>
-      </form>
-    </Column>
+      </Column>
+    </Card>
   );
 }

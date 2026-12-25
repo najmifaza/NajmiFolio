@@ -1,10 +1,12 @@
 "use client";
 
 import { deleteExperienceAction, moveOrderAction } from "@/app/admin/actions";
+import AdminPageHeader from "@/app/admin/components/AdminPageHeader";
 import { useAdminToast } from "@/app/admin/components/AdminToast";
+import ConfirmDialog from "@/app/admin/components/ConfirmDialog";
 import OrderButtons from "@/app/admin/components/OrderButtons";
 import ExperienceForm from "@/app/admin/forms/ExperienceForm";
-import { Button, Column, Heading, Row, Text } from "@once-ui-system/core";
+import { Button, Card, Column, Row, Text } from "@once-ui-system/core";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -26,6 +28,11 @@ export default function ExperiencesManager({
 }) {
   const router = useRouter();
   const { showToast } = useAdminToast();
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description?: string;
+    action: () => Promise<void>;
+  } | null>(null);
   const [experiences, setExperiences] = useState<any[]>(initialExperiences);
   const [editingExperience, setEditingExperience] = useState<any | null>(null);
   const [isCreatingExperience, setIsCreatingExperience] = useState(false);
@@ -70,36 +77,26 @@ export default function ExperiencesManager({
 
   return (
     <Column gap="24" fillWidth>
-      <Row
-        vertical="center"
-        horizontal="between"
-        paddingBottom="20"
-        borderBottom="neutral-alpha-weak"
-        wrap
-        gap="16"
-      >
-        <Column gap="4">
-          <Heading as="h1" variant="heading-strong-m" onBackground="neutral-strong">
-            Pengalaman Profesional & Organisasi
-          </Heading>
-          <Text variant="body-default-s" onBackground="neutral-weak">
-            Urutan diatur per section. Section di halaman About ditentukan oleh kategori tiap entri.
-          </Text>
-        </Column>
-        {!isCreatingExperience && !editingExperience && (
-          <Button
-            type="button"
-            variant="primary"
-            size="m"
-            prefixIcon="plus"
-            label="Tambah Pengalaman"
-            onClick={() => {
-              setEditingExperience(null);
-              setIsCreatingExperience(true);
-            }}
-          />
-        )}
-      </Row>
+      <AdminPageHeader
+        title="Pengalaman Profesional & Organisasi"
+        description="Urutan diatur per section. Section di halaman About ditentukan oleh kategori tiap entri."
+        action={
+          !isCreatingExperience &&
+          !editingExperience && (
+            <Button
+              type="button"
+              variant="primary"
+              size="m"
+              prefixIcon="plus"
+              label="Tambah Pengalaman"
+              onClick={() => {
+                setEditingExperience(null);
+                setIsCreatingExperience(true);
+              }}
+            />
+          )
+        }
+      />
 
       {isCreatingExperience || editingExperience ? (
         <ExperienceForm
@@ -124,81 +121,88 @@ export default function ExperiencesManager({
 
           return (
             <Column key={category} gap="12" fillWidth>
-              <Text variant="label-strong-s" onBackground="neutral-strong">
+              <Text variant="label-strong-m" onBackground="neutral-strong">
                 {label}
               </Text>
               {group.map((exp: any, index: number) => {
                 const idTrans = exp.translations?.find((t: any) => t.locale === "id") || {};
                 return (
-                  <Row
-                    key={exp.id}
-                    vertical="center"
-                    horizontal="between"
-                    paddingX="16"
-                    paddingY="12"
-                    radius="m"
-                    background="surface"
-                    border="neutral-alpha-weak"
-                    gap="16"
-                    className="admin-card-row"
-                    style={{ transition: "all 0.15s ease" }}
-                  >
-                    <Row vertical="center" gap="16" style={{ minWidth: 0, flex: "1 1 auto" }}>
-                      <OrderButtons
-                        order={exp.order ?? index + 1}
-                        isFirst={index === 0}
-                        isLast={index === group.length - 1}
-                        disabled={movingId !== null}
-                        onUp={() => handleMoveOrder(exp.id, "up")}
-                        onDown={() => handleMoveOrder(exp.id, "down")}
-                      />
-                      <Column gap="2" style={{ minWidth: 0, flex: 1 }}>
-                        <Text variant="heading-strong-xs" onBackground="neutral-strong">
-                          {exp.company}
-                        </Text>
-                        <Text variant="body-default-xs" onBackground="neutral-weak">
-                          {idTrans.role} • {exp.timeframe}
-                        </Text>
-                      </Column>
-                    </Row>
+                  <Card key={exp.id} fillWidth padding="16" radius="l">
                     <Row
+                      fillWidth
                       vertical="center"
-                      gap="8"
-                      className="admin-card-actions"
-                      style={{ flexShrink: 0 }}
+                      horizontal="between"
+                      gap="16"
+                      wrap
+                      s={{ direction: "column" }}
                     >
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="s"
-                        label="Edit"
-                        onClick={() => {
-                          setIsCreatingExperience(false);
-                          setEditingExperience(exp);
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        variant="danger"
-                        size="s"
-                        label="Hapus"
-                        onClick={async () => {
-                          if (confirm(`Hapus pengalaman ${exp.company}?`)) {
-                            await deleteExperienceAction(exp.id);
-                            setExperiences(experiences.filter((e: any) => e.id !== exp.id));
-                            showToast("success", "Pengalaman berhasil dihapus");
-                            router.refresh();
+                      <Row vertical="center" gap="16" flex={1} minWidth="0">
+                        <OrderButtons
+                          order={exp.order ?? index + 1}
+                          isFirst={index === 0}
+                          isLast={index === group.length - 1}
+                          disabled={movingId !== null}
+                          onUp={() => handleMoveOrder(exp.id, "up")}
+                          onDown={() => handleMoveOrder(exp.id, "down")}
+                        />
+                        <Column gap="2" flex={1} minWidth="0">
+                          <Text variant="heading-strong-xs" onBackground="neutral-strong">
+                            {exp.company}
+                          </Text>
+                          <Text variant="body-default-xs" onBackground="neutral-weak">
+                            {idTrans.role} • {exp.timeframe}
+                          </Text>
+                        </Column>
+                      </Row>
+                      <Row vertical="center" gap="8" wrap>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          size="s"
+                          label="Edit"
+                          onClick={() => {
+                            setIsCreatingExperience(false);
+                            setEditingExperience(exp);
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="danger"
+                          size="s"
+                          label="Hapus"
+                          onClick={() =>
+                            setConfirmState({
+                              title: `Hapus pengalaman ${exp.company}?`,
+                              description: "Tindakan ini tidak dapat dibatalkan.",
+                              action: async () => {
+                                await deleteExperienceAction(exp.id);
+                                setExperiences(experiences.filter((e: any) => e.id !== exp.id));
+                                showToast("success", "Pengalaman berhasil dihapus");
+                                router.refresh();
+                              },
+                            })
                           }
-                        }}
-                      />
+                        />
+                      </Row>
                     </Row>
-                  </Row>
+                  </Card>
                 );
               })}
             </Column>
           );
         })
       )}
+      <ConfirmDialog
+        open={!!confirmState}
+        title={confirmState?.title ?? ""}
+        description={confirmState?.description}
+        onCancel={() => setConfirmState(null)}
+        onConfirm={async () => {
+          const pending = confirmState;
+          setConfirmState(null);
+          await pending?.action();
+        }}
+      />
     </Column>
   );
 }

@@ -1,16 +1,23 @@
 "use client";
 
 import { deleteProjectAction, moveOrderAction } from "@/app/admin/actions";
+import AdminPageHeader from "@/app/admin/components/AdminPageHeader";
 import { useAdminToast } from "@/app/admin/components/AdminToast";
+import ConfirmDialog from "@/app/admin/components/ConfirmDialog";
 import OrderButtons from "@/app/admin/components/OrderButtons";
 import ProjectForm from "@/app/admin/forms/ProjectForm";
-import { Badge, Button, Column, Heading, Row, Text } from "@once-ui-system/core";
+import { Button, Card, Column, InlineCode, Media, Row, Tag, Text } from "@once-ui-system/core";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function ProjectsManager({ initialProjects }: { initialProjects: any[] }) {
   const router = useRouter();
   const { showToast } = useAdminToast();
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    description?: string;
+    action: () => Promise<void>;
+  } | null>(null);
   const [projects, setProjects] = useState<any[]>(initialProjects);
   const [editingProject, setEditingProject] = useState<any | null>(null);
   const [isCreatingProject, setIsCreatingProject] = useState(false);
@@ -47,36 +54,26 @@ export default function ProjectsManager({ initialProjects }: { initialProjects: 
 
   return (
     <Column gap="24" fillWidth>
-      <Row
-        vertical="center"
-        horizontal="between"
-        paddingBottom="20"
-        borderBottom="neutral-alpha-weak"
-        wrap
-        gap="16"
-      >
-        <Column gap="4">
-          <Heading as="h1" variant="heading-strong-m" onBackground="neutral-strong">
-            Projects Manager
-          </Heading>
-          <Text variant="body-default-s" onBackground="neutral-weak">
-            Kelola portofolio karya, media cover CDN, dan terjemahan otomatis.
-          </Text>
-        </Column>
-        {!isCreatingProject && !editingProject && (
-          <Button
-            type="button"
-            variant="primary"
-            size="m"
-            prefixIcon="plus"
-            label="Tambah Project Baru"
-            onClick={() => {
-              setEditingProject(null);
-              setIsCreatingProject(true);
-            }}
-          />
-        )}
-      </Row>
+      <AdminPageHeader
+        title="Projects Manager"
+        description="Kelola portofolio karya, media cover CDN, dan terjemahan otomatis."
+        action={
+          !isCreatingProject &&
+          !editingProject && (
+            <Button
+              type="button"
+              variant="primary"
+              size="m"
+              prefixIcon="plus"
+              label="Tambah Project Baru"
+              onClick={() => {
+                setEditingProject(null);
+                setIsCreatingProject(true);
+              }}
+            />
+          )
+        }
+      />
 
       {isCreatingProject || editingProject ? (
         <ProjectForm
@@ -100,144 +97,105 @@ export default function ProjectsManager({ initialProjects }: { initialProjects: 
             const coverImg = Array.isArray(proj.images) ? proj.images[0] : "";
 
             return (
-              <Row
-                key={proj.id}
-                vertical="center"
-                horizontal="between"
-                paddingX="16"
-                paddingY="12"
-                radius="m"
-                background="surface"
-                border="neutral-alpha-weak"
-                gap="16"
-                className="admin-card-row"
-                style={{ transition: "all 0.15s ease" }}
-              >
-                <Row vertical="center" gap="16" style={{ minWidth: 0, flex: "1 1 auto" }}>
-                  <OrderButtons
-                    order={proj.order ?? index + 1}
-                    isFirst={index === 0}
-                    isLast={index === projects.length - 1}
-                    disabled={movingId !== null}
-                    onUp={() => handleMoveOrder(proj.id, "up")}
-                    onDown={() => handleMoveOrder(proj.id, "down")}
-                  />
-                  {coverImg ? (
-                    coverImg.endsWith(".webm") ? (
-                      <video
-                        src={coverImg}
-                        muted
-                        autoPlay
-                        loop
-                        playsInline
-                        className="admin-card-media"
-                        style={{
-                          width: 80,
-                          height: 52,
-                          objectFit: "cover",
-                          borderRadius: 6,
-                          flexShrink: 0,
-                        }}
-                      />
-                    ) : (
-                      <img
-                        src={coverImg}
-                        alt={proj.slug}
-                        className="admin-card-media"
-                        style={{
-                          width: 80,
-                          height: 52,
-                          objectFit: "cover",
-                          borderRadius: 6,
-                          flexShrink: 0,
-                        }}
-                      />
-                    )
-                  ) : (
-                    <Row
-                      center
-                      style={{
-                        width: 80,
-                        height: 52,
-                        borderRadius: 6,
-                        background: "var(--neutral-alpha-weak)",
-                        color: "var(--neutral-on-background-weak)",
-                        fontSize: 12,
-                        flexShrink: 0,
-                      }}
-                    >
-                      No Media
-                    </Row>
-                  )}
-                  <Column gap="4" style={{ minWidth: 0, flex: 1 }}>
-                    <Row vertical="center" gap="8" wrap>
-                      <Text variant="heading-strong-xs" onBackground="neutral-strong">
-                        {idTrans.title || proj.slug}
-                      </Text>
-                      {proj.featured && (
-                        <Text
-                          variant="label-default-xs"
-                          style={{
-                            padding: "2px 8px",
-                            borderRadius: 12,
-                            background: "var(--brand-alpha-weak)",
-                            color: "var(--brand-on-background-medium)",
-                            fontWeight: 600,
-                          }}
-                        >
-                          Featured
-                        </Text>
-                      )}
-                    </Row>
-                    <Text
-                      variant="body-default-xs"
-                      onBackground="neutral-weak"
-                      style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
-                    >
-                      <code>#{proj.order ?? 0}</code> • <code>/{proj.slug}</code>{" "}
-                      {proj.publishedAt &&
-                        `• ${new Date(proj.publishedAt).toISOString().split("T")[0]}`}{" "}
-                      {enTrans.title && `• EN: ${enTrans.title}`}
-                    </Text>
-                  </Column>
-                </Row>
-
+              <Card key={proj.id} fillWidth padding="16" radius="l">
                 <Row
+                  fillWidth
                   vertical="center"
-                  gap="8"
-                  className="admin-card-actions"
-                  style={{ flexShrink: 0 }}
+                  horizontal="between"
+                  gap="16"
+                  wrap
+                  s={{ direction: "column" }}
                 >
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="s"
-                    label="Edit"
-                    onClick={() => {
-                      setIsCreatingProject(false);
-                      setEditingProject(proj);
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="danger"
-                    size="s"
-                    label="Hapus"
-                    onClick={async () => {
-                      if (confirm(`Yakin hapus project ${proj.slug}?`)) {
-                        await deleteProjectAction(proj.id);
-                        setProjects(projects.filter((p) => p.id !== proj.id));
-                        showToast("success", "Project berhasil dihapus");
-                        router.refresh();
+                  <Row vertical="center" gap="16" flex={1} minWidth="0">
+                    <OrderButtons
+                      order={proj.order ?? index + 1}
+                      isFirst={index === 0}
+                      isLast={index === projects.length - 1}
+                      disabled={movingId !== null}
+                      onUp={() => handleMoveOrder(proj.id, "up")}
+                      onDown={() => handleMoveOrder(proj.id, "down")}
+                    />
+                    {coverImg ? (
+                      <Row width={5} height={3.25} radius="s" overflow="hidden">
+                        <Media src={coverImg} alt={proj.slug} unoptimized fill />
+                      </Row>
+                    ) : (
+                      <Row
+                        width={5}
+                        height={3.25}
+                        center
+                        radius="s"
+                        background="neutral-alpha-weak"
+                      >
+                        <Text variant="body-default-xs" onBackground="neutral-weak">
+                          No Media
+                        </Text>
+                      </Row>
+                    )}
+                    <Column gap="4" flex={1} minWidth="0">
+                      <Row vertical="center" gap="8" wrap>
+                        <Text variant="heading-strong-xs" onBackground="neutral-strong">
+                          {idTrans.title || proj.slug}
+                        </Text>
+                        {proj.featured && <Tag variant="brand" size="s" label="Featured" />}
+                      </Row>
+                      <Text variant="body-default-xs" onBackground="neutral-weak" truncate>
+                        <InlineCode>#{proj.order ?? 0}</InlineCode> •{" "}
+                        <InlineCode>/{proj.slug}</InlineCode>{" "}
+                        {proj.publishedAt &&
+                          `• ${new Date(proj.publishedAt).toISOString().split("T")[0]}`}{" "}
+                        {enTrans.title && `• EN: ${enTrans.title}`}
+                      </Text>
+                    </Column>
+                  </Row>
+
+                  <Row vertical="center" gap="8" wrap>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="s"
+                      label="Edit"
+                      onClick={() => {
+                        setIsCreatingProject(false);
+                        setEditingProject(proj);
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="danger"
+                      size="s"
+                      label="Hapus"
+                      onClick={() =>
+                        setConfirmState({
+                          title: `Yakin hapus project ${proj.slug}?`,
+                          description: "Tindakan ini tidak dapat dibatalkan.",
+                          action: async () => {
+                            await deleteProjectAction(proj.id);
+                            setProjects(projects.filter((p) => p.id !== proj.id));
+                            showToast("success", "Project berhasil dihapus");
+                            router.refresh();
+                          },
+                        })
                       }
-                    }}
-                  />
+                    />
+                  </Row>
                 </Row>
-              </Row>
+              </Card>
             );
           })}
         </Column>
       )}
+      <ConfirmDialog
+        open={!!confirmState}
+        title={confirmState?.title ?? ""}
+        description={confirmState?.description}
+        onCancel={() => setConfirmState(null)}
+        onConfirm={async () => {
+          const pending = confirmState;
+          setConfirmState(null);
+          await pending?.action();
+        }}
+      />
     </Column>
   );
 }

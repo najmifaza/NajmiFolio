@@ -1,12 +1,17 @@
 "use client";
 
+import { useAdminToast } from "@/app/admin/components/AdminToast";
+import UploadButton from "@/app/admin/components/UploadButton";
 import {
   Button,
+  Card,
   Column,
+  DateInput,
   Heading,
   Icon,
   IconButton,
   Input,
+  Media,
   Row,
   Switch,
   Text,
@@ -30,6 +35,7 @@ export default function ProjectForm({
   onCancel: () => void;
   onSave: (proj: any) => void;
 }) {
+  const { showToast } = useAdminToast();
   const idTrans = project?.translations?.find((t: any) => t.locale === "id") || {};
   const enTrans = project?.translations?.find((t: any) => t.locale === "en") || {};
 
@@ -59,10 +65,7 @@ export default function ProjectForm({
   const [translating, setTranslating] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const handleUpload = async (file: File) => {
     setUploading(true);
     const formData = new FormData();
     formData.append("file", file);
@@ -71,14 +74,14 @@ export default function ProjectForm({
     if (res.success && res.url) {
       setImages([...images, res.url]);
     } else {
-      alert(`Upload gagal: ${res.error || "Unknown error"}`);
+      showToast("error", `Upload gagal: ${res.error || "Unknown error"}`);
     }
     setUploading(false);
   };
 
   const handleAutoTranslate = async () => {
     if (!idTitle && !idSummary && !idContent) {
-      alert("Isi teks bahasa Indonesia terlebih dahulu!");
+      showToast("error", "Isi teks bahasa Indonesia terlebih dahulu!");
       return;
     }
 
@@ -97,7 +100,7 @@ export default function ProjectForm({
         if (res.success) setEnContent(res.result);
       }
     } catch (err: any) {
-      alert(`Gagal translate: ${err.message}`);
+      showToast("error", `Gagal translate: ${err.message}`);
     } finally {
       setTranslating(false);
     }
@@ -106,7 +109,7 @@ export default function ProjectForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!slug || !idTitle) {
-      alert("Slug dan Judul (ID) wajib diisi!");
+      showToast("error", "Slug dan Judul (ID) wajib diisi!");
       return;
     }
 
@@ -134,31 +137,21 @@ export default function ProjectForm({
         onSave(res.project);
       }
     } catch (err: any) {
-      alert(`Gagal menyimpan project: ${err.message}`);
+      showToast("error", `Gagal menyimpan project: ${err.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Column
-      background="surface"
-      border="neutral-alpha-weak"
-      radius="l"
-      padding="24"
-      gap="24"
-      fillWidth
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}
-      >
+    <Card fillWidth padding="24" radius="l">
+      <Column as="form" onSubmit={handleSubmit} fillWidth gap="24">
         <Heading as="h2" variant="heading-strong-s" onBackground="neutral-strong">
           {project ? `Edit Project: ${project.slug}` : "Tambah Project Baru"}
         </Heading>
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 1, minWidth: 200 }}>
+          <Column gap="8" flex={1} minWidth={12.5}>
             <Input
               id="proj-slug"
               label="Slug URL *"
@@ -168,7 +161,7 @@ export default function ProjectForm({
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 140 }}>
+          <Column gap="8" flex={1} minWidth={8.75}>
             <Input
               id="proj-order"
               label="Urutan Tampil *"
@@ -178,17 +171,15 @@ export default function ProjectForm({
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 160 }}>
-            <Input
+          <Column gap="8" flex={1} minWidth={20}>
+            <DateInput
               id="proj-publishedAt"
               label="Tanggal Rilis *"
-              type="date"
-              value={publishedAt}
-              onChange={(e) => setPublishedAt(e.target.value)}
-              required
+              value={publishedAt ? new Date(publishedAt) : undefined}
+              onChange={(date) => setPublishedAt(date.toISOString().split("T")[0])}
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 200 }}>
+          <Column gap="8" flex={1} minWidth={12.5}>
             <Input
               id="proj-link"
               label="Live Demo URL"
@@ -197,7 +188,7 @@ export default function ProjectForm({
               placeholder="https://..."
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 200 }}>
+          <Column gap="8" flex={1} minWidth={12.5}>
             <Input
               id="proj-github"
               label="GitHub Repository URL"
@@ -221,82 +212,38 @@ export default function ProjectForm({
           <Text variant="label-default-s" onBackground="neutral-medium">
             Cover & Media Galeri (Supabase Storage)
           </Text>
-          <label
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 8,
-              padding: 22,
-              border: "1px dashed var(--border-neutral-alpha-medium)",
-              borderRadius: "var(--radius-m)",
-              cursor: "pointer",
-              background: "var(--neutral-alpha-weak)",
-              transition: "all 0.15s ease",
-            }}
-          >
-            <Text variant="label-strong-s" onBackground="brand-medium">
-              {uploading ? "Sedang Mengunggah File ke Supabase..." : "Klik untuk Upload Media Baru"}
-            </Text>
-            <Text variant="label-default-xs" onBackground="neutral-weak">
-              Mendukung WebP, PNG, JPG, dan video WebM (maksimal 50MB)
-            </Text>
-            <input
-              type="file"
-              accept="image/*,video/webm"
-              style={{ display: "none" }}
-              onChange={handleUpload}
-              disabled={uploading}
-            />
-          </label>
+          <UploadButton
+            accept="image/*,video/webm"
+            fillWidth
+            label={uploading ? "Sedang Mengunggah File ke Supabase..." : "Upload Media Baru"}
+            loading={uploading}
+            onFile={handleUpload}
+          />
+          <Text variant="body-default-xs" onBackground="neutral-weak">
+            Mendukung WebP, PNG, JPG, dan video WebM (maksimal 50MB)
+          </Text>
 
           {images.length > 0 && (
             <Row gap="12" wrap paddingTop="8">
               {images.map((url, idx) => (
                 <Row
                   key={url || `img-${idx}`}
-                  style={{
-                    position: "relative",
-                    width: 84,
-                    height: 56,
-                    borderRadius: 6,
-                    overflow: "hidden",
-                    border: "1px solid var(--border-neutral-alpha-medium)",
-                    background: "var(--surface-background)",
-                    flexShrink: 0,
-                  }}
+                  position="relative"
+                  width={5.25}
+                  height={3.5}
+                  radius="s"
+                  overflow="hidden"
+                  border="neutral-alpha-medium"
+                  background="surface"
                 >
-                  {url.endsWith(".webm") ? (
-                    <video
-                      src={url}
-                      muted
-                      autoPlay
-                      loop
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
-                  ) : (
-                    <img
-                      src={url}
-                      alt="thumbnail"
-                      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                    />
-                  )}
+                  <Media src={url} alt="thumbnail" unoptimized fill />
                   <IconButton
                     variant="secondary"
                     size="s"
                     icon="close"
                     tooltip="Hapus gambar"
                     onClick={() => setImages(images.filter((_, i) => i !== idx))}
-                    style={{
-                      position: "absolute",
-                      top: 3,
-                      right: 3,
-                      width: 18,
-                      height: 18,
-                      minWidth: "unset",
-                      padding: 0,
-                      fontSize: 10,
-                    }}
+                    style={{ position: "absolute", top: 4, right: 4 }}
                   />
                 </Row>
               ))}
@@ -329,7 +276,8 @@ export default function ProjectForm({
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 Bahasa Indonesia (Utama)
@@ -367,7 +315,8 @@ export default function ProjectForm({
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 English Version
@@ -411,7 +360,7 @@ export default function ProjectForm({
             loading={saving}
           />
         </Row>
-      </form>
-    </Column>
+      </Column>
+    </Card>
   );
 }

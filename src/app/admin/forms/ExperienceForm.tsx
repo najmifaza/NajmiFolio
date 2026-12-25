@@ -1,11 +1,23 @@
 "use client";
 
-import { Button, Column, Heading, Input, Row, Switch, Text, Textarea } from "@once-ui-system/core";
+import { useAdminToast } from "@/app/admin/components/AdminToast";
+import {
+  Button,
+  Card,
+  Column,
+  Heading,
+  Input,
+  Row,
+  Switch,
+  Text,
+  Textarea,
+} from "@once-ui-system/core";
 import type React from "react";
 import { useState } from "react";
 import { type SaveExperienceInput, saveExperienceAction, translateAction } from "../actions";
 
 export default function ExperienceForm({ experience, onCancel, onSave }: any) {
+  const { showToast } = useAdminToast();
   const idTrans = experience?.translations?.find((t: any) => t.locale === "id") || {};
   const enTrans = experience?.translations?.find((t: any) => t.locale === "en") || {};
 
@@ -62,31 +74,21 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
       await saveExperienceAction(payload);
       onSave();
     } catch (err: any) {
-      alert(`Gagal simpan pengalaman: ${err.message}`);
+      showToast("error", `Gagal simpan pengalaman: ${err.message}`);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <Column
-      background="surface"
-      border="neutral-alpha-weak"
-      radius="l"
-      padding="24"
-      gap="24"
-      fillWidth
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%" }}
-      >
+    <Card fillWidth padding="24" radius="l">
+      <Column as="form" onSubmit={handleSubmit} fillWidth gap="24">
         <Heading as="h2" variant="heading-strong-s" onBackground="neutral-strong">
           {experience ? "Edit Pengalaman" : "Tambah Pengalaman Baru"}
         </Heading>
 
         <Row gap="16" wrap fillWidth>
-          <Column gap="8" style={{ flex: 1, minWidth: 220 }}>
+          <Column gap="8" flex={1} minWidth={13.75}>
             <Input
               id="exp-company"
               label="Perusahaan / Organisasi *"
@@ -95,7 +97,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 200 }}>
+          <Column gap="8" flex={1} minWidth={12.5}>
             <Input
               id="exp-timeframe"
               label="Timeframe (Periode) *"
@@ -105,7 +107,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               required
             />
           </Column>
-          <Column gap="8" style={{ flex: 1, minWidth: 140 }}>
+          <Column gap="8" flex={1} minWidth={8.75}>
             <Input
               id="exp-order"
               label="Urutan Tampil (Order)"
@@ -153,7 +155,8 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 Indonesia
@@ -181,7 +184,8 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
               radius="m"
               background="neutral-alpha-weak"
               border="neutral-alpha-weak"
-              style={{ flex: 1, minWidth: 280 }}
+              flex={1}
+              minWidth={17.5}
             >
               <Text variant="label-strong-xs" onBackground="neutral-medium">
                 English
@@ -215,7 +219,7 @@ export default function ExperienceForm({ experience, onCancel, onSave }: any) {
             loading={saving}
           />
         </Row>
-      </form>
-    </Column>
+      </Column>
+    </Card>
   );
 }

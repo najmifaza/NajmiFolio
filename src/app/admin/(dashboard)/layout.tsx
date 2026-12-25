@@ -1,6 +1,6 @@
 import { verifyAuthToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Column, Flex, Row } from "@once-ui-system/core";
+import { Column, Row } from "@once-ui-system/core";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import AdminSidebar from "../components/AdminSidebar";
@@ -46,22 +46,21 @@ export default async function DashboardLayout({
 
   return (
     <AdminToastProvider>
-      <Row fill className="admin-layout-row" style={{ minHeight: "100vh" }}>
+      <Row fill gap="8" padding="8" m={{ direction: "column" }} style={{ minHeight: "100vh" }}>
         <AdminSidebar counts={counts} />
-        <Flex
-          zIndex={0}
-          fillWidth
-          className="admin-main-area"
-          horizontal="center"
+        <Column
+          fill
           flex={1}
-          style={{ overflowY: "auto" }}
+          background="page"
+          radius="l"
+          border="surface"
+          overflowY="auto"
+          horizontal="center"
         >
-          <Flex horizontal="center" fillWidth minHeight="0">
-            <Column as="main" fillWidth style={{ maxWidth: 1200 }}>
-              {children}
-            </Column>
-          </Flex>
-        </Flex>
+          <Column as="main" fillWidth maxWidth={75} padding="24" gap="24">
+            {children}
+          </Column>
+        </Column>
       </Row>
     </AdminToastProvider>
   );
