@@ -26,7 +26,7 @@ Portofolio pribadi **Adridinan Najmi Faza** (Web Developer, mahasiswa Informatik
 
 Manager terpisah untuk: **Profile**, **Projects**, **Experiences**, **Studies**, **Skills**, **Certificates**, dan **Message Rooms** (inbox pesan anonim).
 
-- Upload media langsung ke Supabase Storage (validasi magic bytes, maks 10 MB).
+- Upload media ke host aset self-hosted (validasi magic bytes, maks 10 MB).
 - **Auto-translate** teks ID→EN via MyMemory, mempertahankan struktur markdown (heading, list, blockquote, kode).
 - Reorder entri (naik/turun) dengan urutan tersimpan di kolom `order`.
 - Setiap aksi tulis mem-`invalidate` cache konten sehingga perubahan langsung tampil.
@@ -40,8 +40,8 @@ Manager terpisah untuk: **Profile**, **Projects**, **Experiences**, **Studies**,
 | Framework | Next.js 16 (App Router, React Server Actions), React 19 |
 | Bahasa | TypeScript (strict), path alias `@/*` |
 | UI | Once UI System Core 1.5.6 (+ patch lokal), SCSS Modules |
-| Data | Prisma 6 + PostgreSQL (Supabase), `DIRECT_URL` untuk migrasi |
-| Media | Supabase Storage (fallback: `ASSETS_UPLOAD_URL` legacy) |
+| Data | Prisma 6 + MySQL (VPS sendiri); schema tidak punya folder `migrations`, jangan `db push` ke DB produksi |
+| Media | Host aset self-hosted (`ASSETS_UPLOAD_URL` + `ASSETS_BEARER_TOKEN`) |
 | Konten | MDX (`next-mdx-remote` + `remark-gfm`), heading anchor via `transliteration` |
 | Kualitas | Biome (lint + format), `tsc --noEmit`, 3 self-check script `tsx`, lint-staged hook |
 
@@ -81,8 +81,8 @@ Manager terpisah untuk: **Profile**, **Projects**, **Experiences**, **Studies**,
 ### Prasyarat
 
 - Node.js 20+
-- Database PostgreSQL (lokal atau Supabase)
-- Bucket Supabase Storage (opsional; media bisa diarahkan ke host aset legacy)
+- Database MySQL 8 (lokal atau VPS)
+- Host aset + token upload (`ASSETS_UPLOAD_URL`, `ASSETS_BEARER_TOKEN`)
 
 ### Langkah
 
@@ -90,8 +90,8 @@ Manager terpisah untuk: **Profile**, **Projects**, **Experiences**, **Studies**,
 git clone https://github.com/najmifaza/najmifolio.git
 cd najmifolio
 npm install                  # menjalankan prisma generate + patch-package
-cp .env.example .env.local   # isi kredensial DB, storage, dan password admin
-npx prisma db push           # belum ada folder migrations; db push untuk menyamakan schema
+cp .env.example .env.local   # isi kredensial DB, host aset, dan password admin
+npx prisma generate          # tipe client dari schema; DB produksi sudah berisi data
 npx prisma db seed           # opsional: isi data awal
 npm run dev                  # http://localhost:3000
 ```
@@ -102,14 +102,10 @@ npm run dev                  # http://localhost:3000
 
 | Variabel | Wajib | Keterangan |
 | --- | --- | --- |
-| `DATABASE_URL` | ya | Koneksi pooler (pgbouncer) untuk runtime |
-| `DIRECT_URL` | ya | Koneksi langsung untuk Prisma migrate/push |
+| `DATABASE_URL` | ya | Koneksi MySQL (`mysql://user:pass@host:3306/portfolio`) |
 | `PAGE_ACCESS_PASSWORD` | ya | Password login admin. Tanpa ini, auth **fail-closed** (semua akses admin ditolak) |
-| `SUPABASE_URL` | untuk upload | Dipakai server (upload + `remotePatterns` gambar) |
-| `NEXT_PUBLIC_SUPABASE_URL` | untuk upload | Padanan yang terlihat browser, samakan nilainya |
-| `SUPABASE_SERVICE_ROLE_KEY` | untuk upload | Kunci tulis ke Supabase Storage |
-| `SUPABASE_STORAGE_BUCKET` | tidak | Default `bucket_portofolio` |
-| `ASSETS_UPLOAD_URL`, `ASSETS_BEARER_TOKEN` | tidak | Host aset legacy, hanya dipakai bila Supabase Storage kosong |
+| `ASSETS_UPLOAD_URL`, `ASSETS_BEARER_TOKEN` | ya | Endpoint upload aset (multipart field `file`, header `Authorization: Bearer <token>`) + host yang diizinkan di `images.remotePatterns` |
+| `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | tidak | Jalur Supabase Storage lama; kalau `SUPABASE_URL` + service key terisi, upload pindah ke Supabase |
 | `NEXT_DIST_DIR` | tidak | Override direktori build (default `.next`) |
 
 ---
@@ -159,10 +155,10 @@ Konten DB di-cache in-memory: kamus konten 1 menit, daftar/detail proyek 5 menit
 
 ## Deploy
 
-Target produksi: **Vercel** + **Supabase**.
+Target produksi: **Vercel** + **VPS** (MySQL + host aset).
 
 - Domain utama `https://www.najmifaza.my.id` (`baseURL` di `src/resources/once-ui.config.ts`); host lama `najmifolio.vercel.app` di-301 redirect oleh `next.config.mjs`.
-- Set seluruh environment variable di dashboard Vercel sebelum build, lalu `npx prisma db push` (atau `prisma migrate deploy` bila sudah ada migration) terhadap database produksi.
+- Set seluruh environment variable di dashboard Vercel sebelum build. Schema DB produksi dipegang manual — `db push` bisa mengubah tipe kolom (String → `VARCHAR(191)`, Json → native `JSON`); jangan dijalankan tanpa backup.
 - `patch-package` wajib ikut ter-install (`patches/@once-ui-system+core+1.5.6.patch`) — dijalankan otomatis oleh `postinstall`.
 
 ---

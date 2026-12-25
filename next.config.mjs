@@ -1,8 +1,8 @@
 /** @type {import('next').NextConfig} */
 
-// Supabase project host comes from env so moving projects doesn't kill images.
-function supabaseHostname() {
-  const raw = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+// Asset host (self-hosted uploader) needs an image allowlist entry.
+function assetHostname() {
+  const raw = process.env.ASSETS_UPLOAD_URL;
   if (!raw) return null;
   try {
     return new URL(raw).hostname;
@@ -11,7 +11,7 @@ function supabaseHostname() {
   }
 }
 
-const supabaseHost = supabaseHostname();
+const assetHost = assetHostname();
 
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
@@ -25,16 +25,11 @@ const nextConfig = {
         hostname: "www.google.com",
         pathname: "**",
       },
-      {
-        protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "**",
-      },
-      ...(supabaseHost
+      ...(assetHost
         ? [
             {
               protocol: "https",
-              hostname: supabaseHost,
+              hostname: assetHost,
               pathname: "**",
             },
           ]
