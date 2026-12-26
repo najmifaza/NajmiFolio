@@ -151,6 +151,28 @@ export default async function LocaleLayout({
             return null;
           }
         })()}
+        <link rel="dns-prefetch" href="https://api.iconify.design" />
+        <link rel="preconnect" href="https://api.iconify.design" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://api.github.com" />
+        <script type="speculationrules">
+          {JSON.stringify({
+            prerender: [
+              {
+                urls: [
+                  "/",
+                  "/en",
+                  "/about",
+                  "/en/about",
+                  "/project",
+                  "/en/project",
+                  "/licenses",
+                  "/en/licenses",
+                ],
+                eagerness: "moderate",
+              },
+            ],
+          })}
+        </script>
         <Script
           strategy="lazyOnload"
           src="https://www.googletagmanager.com/gtag/js?id=G-KHXXN300H0"

@@ -22,7 +22,7 @@
 
 ## Checklist Pekerjaan
 
-Status: 8 dari 16 finding sudah diperbaiki (F4, F6, F8, F9, F12, F13, F15, F16) — diverifikasi di source + biome/typecheck/test/build lolos.
+Status: 11 dari 16 finding sudah diperbaiki (F3, F4, F6, F8, F9, F11, F12, F13, F14, F15, F16). Sisa F1, F2, F5, F7, F10 — semuanya butuh keputusan desain/dependency. Diverifikasi: biome/typecheck/test/build lolos.
 Item `[x]` di bagian bawah = praktik yang **sudah benar** di kode saat ini.
 
 ### Critical
@@ -30,7 +30,7 @@ Item `[x]` di bagian bawah = praktik yang **sudah benar** di kode saat ini.
 - [ ] **F2** — Turunkan first-load JS home dari ~325KB gz ke < 200KB gz
 
 ### High
-- [ ] **F3** — `GitHubCalendar`: reserve tinggi (anti-CLS), batasi MutationObserver, preconnect/host ikon, kurangi fetch client
+- [x] **F3** — `GitHubCalendar`: placeholder `minHeight: 160px` sebelum mounted (anti-CLS), `MutationObserver` callback di-batch via `requestAnimationFrame` dan berhenti setelah timer 1s, `dns-prefetch` ke `api.github.com`. Catatan: fetch client ke `api.github.com` tetap (tidak pindah server component)
 - [x] **F4** — `ProjectCard`: prop `content` → `hasContent: boolean`; `Projects.tsx:42` kirim `Boolean(post.content.trim())`
 - [ ] **F5** — `/project`: pagination / `take` pada daftar project
 - [x] **F6** — `TimeDisplay`: formatter di-cache di `Map` module-level (`Header.tsx:20`), interval pause saat `document.hidden`. Catatan: interval tetap 1s (detik dipertahankan supaya tampilan tak berubah) — opsi 30s tidak diambil
@@ -40,12 +40,12 @@ Item `[x]` di bagian bawah = praktik yang **sudah benar** di kode saat ini.
 - [x] **F8** — `sizes` di about diperbaiki: `sizes="160px"` (`AboutClient.tsx:97`), `sizes={`${image.width}px`}` (`:405`)
 - [x] **F9** — `/api/og/generate`: `Cache-Control: public, s-maxage=86400, stale-while-revalidate=604800` (`route.tsx:130`) + cache `ArrayBuffer` font di module scope (`route.tsx:7`)
 - [ ] **F10** — Pecah `AboutClient` (client component satu halaman) jadi server component + pulau client kecil
-- [ ] **F11** — Batasi ikon dinamis dari DB (hindari fetch runtime ke `api.iconify.design`) / preconnect
+- [x] **F11** — `layout.tsx`: `dns-prefetch` + `preconnect crossOrigin=anonymous` ke `https://api.iconify.design`. Catatan: ikon dari DB tetap dirender via Iconify runtime (tidak dibatasi ke set lokal)
 - [x] **F12** — `layout.tsx:149` `<link rel="preconnect" href={origin} />` ke origin `ASSETS_UPLOAD_URL` (guard try/catch)
 
 ### Low
 - [x] **F13** — `translations: { where: { locale: { in: [locale, "id"] } } }` (`projectService.ts:87,104`). Catatan: fallback `id` sengaja dipertahankan, bukan filter satu locale
-- [ ] **F14** — Tambah Speculation Rules / prefetch untuk navigasi utama
+- [x] **F14** — Speculation Rules `prerender` (`eagerness: "moderate"`) untuk `/`, `/en`, `/about`, `/en/about`, `/project`, `/en/project`, `/licenses`, `/en/licenses` di `layout.tsx`. Ini juga mempercepat switch bahasa (link toggle di-prerender saat hover). Catatan: hanya berlaku di browser Chromium
 - [x] **F15** — `Mailchimp.tsx`: `debounce`, state, handler, blok form terkomentar, dan import mati dihapus
 - [x] **F16** — `getDictionary(locale: Locale)` wajib, `getPostsForCurrentLocale(..., locale: Locale = "id")`, fallback `cookies()` + import dibuang, sitemap kirim `"id"`
 

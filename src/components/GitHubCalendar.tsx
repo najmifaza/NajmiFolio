@@ -45,27 +45,38 @@ export const GitHubContribution: React.FC = () => {
       }
     };
 
-    // Attempt immediately and whenever child elements mutate (calendar rendered)
-    scrollToRight();
+    let raf = 0;
+    const scheduleScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        scrollToRight();
+      });
+    };
 
-    const observer = new MutationObserver(() => {
-      scrollToRight();
-    });
+    // Attempt immediately and whenever child elements mutate (calendar rendered),
+    // batched to one scroll per frame to avoid layout thrash.
+    scheduleScroll();
 
+    const observer = new MutationObserver(scheduleScroll);
     observer.observe(el, { childList: true, subtree: true });
 
-    // Fallback timers for async chart data load
-    const t1 = setTimeout(scrollToRight, 300);
-    const t2 = setTimeout(scrollToRight, 1000);
+    // Fallback timers for async chart data load; observer stops after the last one.
+    const t1 = setTimeout(scheduleScroll, 300);
+    const t2 = setTimeout(() => {
+      scheduleScroll();
+      observer.disconnect();
+    }, 1000);
 
     return () => {
       observer.disconnect();
       clearTimeout(t1);
       clearTimeout(t2);
+      cancelAnimationFrame(raf);
     };
   }, [mounted]);
 
-  if (!mounted) return null;
+  if (!mounted) return <div style={{ minHeight: 160 }} aria-hidden="true" />;
 
   return (
     <div
