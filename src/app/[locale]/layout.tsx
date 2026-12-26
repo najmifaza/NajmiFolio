@@ -143,6 +143,14 @@ export default async function LocaleLayout({
       )}
     >
       <head>
+        {(() => {
+          try {
+            const origin = new URL(process.env.ASSETS_UPLOAD_URL ?? "").origin;
+            return <link rel="preconnect" href={origin} />;
+          } catch {
+            return null;
+          }
+        })()}
         <Script
           strategy="lazyOnload"
           src="https://www.googletagmanager.com/gtag/js?id=G-KHXXN300H0"

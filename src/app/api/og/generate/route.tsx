@@ -4,6 +4,26 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
 
+let fontData: ArrayBuffer | undefined;
+
+async function loadGoogleFont(font: string) {
+  if (fontData) return fontData;
+
+  const url = `https://fonts.googleapis.com/css2?family=${font}`;
+  const css = await (await fetch(url)).text();
+  const resource = css.match(/src: url\((.+)\) format\('(opentype|truetype)'\)/);
+
+  if (resource) {
+    const response = await fetch(resource[1]);
+    if (response.status === 200) {
+      fontData = await response.arrayBuffer();
+      return fontData;
+    }
+  }
+
+  throw new Error("failed to load font data");
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   // Crawlers send no NEXT_LOCALE cookie, so the locale has to be explicit here.
@@ -12,22 +32,7 @@ export async function GET(request: Request) {
   const { person } = dict;
   const title = url.searchParams.get("title") || "Portfolio";
 
-  async function loadGoogleFont(font: string) {
-    const url = `https://fonts.googleapis.com/css2?family=${font}`;
-    const css = await (await fetch(url)).text();
-    const resource = css.match(/src: url\((.+)\) format\('(opentype|truetype)'\)/);
-
-    if (resource) {
-      const response = await fetch(resource[1]);
-      if (response.status === 200) {
-        return await response.arrayBuffer();
-      }
-    }
-
-    throw new Error("failed to load font data");
-  }
-
-  return new ImageResponse(
+  const image = new ImageResponse(
     <div
       style={{
         display: "flex",
@@ -121,4 +126,7 @@ export async function GET(request: Request) {
       ],
     },
   );
+
+  image.headers.set("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800");
+  return image;
 }

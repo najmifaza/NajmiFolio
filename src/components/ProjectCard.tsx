@@ -15,7 +15,7 @@ interface ProjectCardProps {
   priority?: boolean;
   images: string[];
   title: string;
-  content: string;
+  hasContent: boolean;
   description: string;
   avatars: { src: string }[];
   link: string;
@@ -26,7 +26,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   priority = false,
   images = [],
   title,
-  content,
+  hasContent,
   description,
   avatars,
   link,
@@ -56,7 +56,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </Heading>
           </Flex>
         )}
-        {(avatars?.length > 0 || description?.trim() || content?.trim()) && (
+        {(avatars?.length > 0 || description?.trim() || hasContent) && (
           <Column flex={7} gap="16">
             {description?.trim() && (
               <Text wrap="balance" variant="body-default-s" onBackground="neutral-weak">
@@ -64,7 +64,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               </Text>
             )}
             <Flex gap="24" wrap>
-              {content?.trim() && (
+              {hasContent && (
                 <SmartLink
                   suffixIcon="arrowRight"
                   style={{ margin: "0", width: "fit-content" }}

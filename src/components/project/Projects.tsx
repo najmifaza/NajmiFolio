@@ -2,7 +2,6 @@ import { ProjectCard } from "@/components";
 import type { Locale } from "@/resources/i18n";
 import { getPostsForCurrentLocale } from "@/utils/utils";
 import { Column } from "@once-ui-system/core";
-import { cookies } from "next/headers";
 
 interface ProjectsProps {
   range?: [number, number?];
@@ -11,15 +10,7 @@ interface ProjectsProps {
 }
 
 export async function Projects({ range, exclude, locale: propLocale }: ProjectsProps) {
-  let locale: Locale = propLocale || "id";
-  if (!propLocale) {
-    try {
-      const cookieStore = await cookies();
-      locale = (cookieStore.get("NEXT_LOCALE")?.value as Locale) ?? "id";
-    } catch {
-      locale = "id";
-    }
-  }
+  const locale: Locale = propLocale ?? "id";
 
   let allProjects = await getPostsForCurrentLocale(["src", "app", "project", "projects"], locale);
 
@@ -48,7 +39,7 @@ export async function Projects({ range, exclude, locale: propLocale }: ProjectsP
           images={post.metadata.images}
           title={post.metadata.title}
           description={post.metadata.summary}
-          content={post.content}
+          hasContent={Boolean(post.content.trim())}
           avatars={post.metadata.team?.map((member) => ({ src: member.avatar })) || []}
           link={post.metadata.link || ""}
         />

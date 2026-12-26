@@ -84,7 +84,7 @@ async function loadProjects(locale: Locale): Promise<ProjectData[]> {
     const [projects, team] = await Promise.all([
       prisma.project.findMany({
         orderBy: [{ order: "asc" }, { publishedAt: "desc" }],
-        include: { translations: true },
+        include: { translations: { where: { locale: { in: [locale, "id"] } } } },
       }),
       getTeam(locale),
     ]);
@@ -101,7 +101,7 @@ async function loadProjectBySlug(slug: string, locale: Locale): Promise<ProjectD
     const [p, team] = await Promise.all([
       prisma.project.findUnique({
         where: { slug },
-        include: { translations: true },
+        include: { translations: { where: { locale: { in: [locale, "id"] } } } },
       }),
       getTeam(locale),
     ]);

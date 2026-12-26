@@ -5,7 +5,7 @@ import type { MetadataRoute } from "next";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const normalizedBaseURL = baseURL.endsWith("/") ? baseURL.slice(0, -1) : baseURL;
 
-  const posts = await getPostsForCurrentLocale(["src", "app", "project", "projects"]);
+  const posts = await getPostsForCurrentLocale(["src", "app", "project", "projects"], "id");
 
   const projectEntries: MetadataRoute.Sitemap = [];
   for (const post of posts) {

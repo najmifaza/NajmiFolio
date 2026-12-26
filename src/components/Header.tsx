@@ -17,27 +17,50 @@ type TimeDisplayProps = {
   locale?: string;
 };
 
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getTimeFormatter(locale: string, timeZone: string) {
+  const key = `${locale}|${timeZone}`;
+  let formatter = timeFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    timeFormatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 const TimeDisplay: React.FC<TimeDisplayProps> = ({ timeZone, locale = "en-GB" }) => {
   const [currentTime, setCurrentTime] = useState("");
 
   useEffect(() => {
-    const updateTime = () => {
-      const now = new Date();
-      const options: Intl.DateTimeFormatOptions = {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      };
-      const timeString = new Intl.DateTimeFormat(locale, options).format(now);
-      setCurrentTime(timeString);
+    const formatter = getTimeFormatter(locale, timeZone);
+    const updateTime = () => setCurrentTime(formatter.format(new Date()));
+    let intervalId: ReturnType<typeof setInterval> | undefined;
+
+    const start = () => {
+      if (intervalId !== undefined) return;
+      updateTime();
+      intervalId = setInterval(updateTime, 1000);
     };
+    const stop = () => {
+      if (intervalId !== undefined) clearInterval(intervalId);
+      intervalId = undefined;
+    };
+    const onVisibilityChange = () => (document.hidden ? stop() : start());
 
-    updateTime();
-    const intervalId = setInterval(updateTime, 1000);
+    if (!document.hidden) start();
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
-    return () => clearInterval(intervalId);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [timeZone, locale]);
 
   return <>{currentTime}</>;

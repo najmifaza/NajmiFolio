@@ -1,21 +1,10 @@
 import type { Locale } from "@/resources/i18n";
 import { type ProjectData, getProjectsFromDB } from "@/services/projectService";
-import { cookies } from "next/headers";
 
 export async function getPostsForCurrentLocale(
   _customPath = ["", "", "", ""],
-  forcedLocale?: Locale,
+  locale: Locale = "id",
 ): Promise<ProjectData[]> {
-  let locale: Locale = forcedLocale || "id";
-  if (!forcedLocale) {
-    try {
-      const cookieStore = await cookies();
-      locale = (cookieStore.get("NEXT_LOCALE")?.value as Locale) ?? "id";
-    } catch {
-      locale = "id";
-    }
-  }
-
   try {
     const dbProjects = await getProjectsFromDB(locale);
     return dbProjects || [];

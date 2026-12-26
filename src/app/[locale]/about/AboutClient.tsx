@@ -94,7 +94,7 @@ export default function AboutClient() {
                   <Media
                     radius="m"
                     aspectRatio="16/9"
-                    sizes="160"
+                    sizes="160px"
                     alt={image.alt}
                     src={image.src}
                     style={{
@@ -402,7 +402,7 @@ export default function AboutClient() {
                             <Media
                               radius="m"
                               aspectRatio="16/9"
-                              sizes={image.width.toString()}
+                              sizes={`${image.width}px`}
                               alt={image.alt}
                               src={image.src}
                               style={{

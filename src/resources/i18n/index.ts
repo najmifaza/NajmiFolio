@@ -1,5 +1,4 @@
 import { getDynamicDictionary } from "@/services/contentService";
-import { cookies } from "next/headers";
 import * as enDict from "./en";
 import * as idDict from "./id";
 
@@ -15,16 +14,7 @@ export const dictionaries = {
 export type Locale = "id" | "en";
 export type Dictionary = typeof idPlain;
 
-export async function getDictionary(localeParam?: Locale): Promise<Dictionary> {
-  let locale = localeParam;
-  if (!locale) {
-    try {
-      const cookieStore = await cookies();
-      locale = cookieStore.get("NEXT_LOCALE")?.value as Locale | undefined;
-    } catch {
-      locale = "id";
-    }
-  }
-  const validLocale: Locale = locale === "en" ? "en" : "id";
+export async function getDictionary(localeParam: Locale): Promise<Dictionary> {
+  const validLocale: Locale = localeParam === "en" ? "en" : "id";
   return getDynamicDictionary(validLocale);
 }
